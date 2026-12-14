@@ -1,7 +1,7 @@
 // Lisia Matma: Cyber Arena — router i ekrany.
 import { REGIONS, MONSTERS, DEX_ORDER, findLesson } from './content/world.js';
 import { monsterSVG, silhouetteSVG, foxSVG } from './art.js';
-import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset } from './state.js';
+import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff } from './state.js';
 import { battle } from './battle.js';
 import { training } from './train.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
@@ -39,6 +39,19 @@ function lessonProgress(lesson) {
   const done = lesson.stages.filter(s => stage(lesson.id, s.id).wins > 0).length;
   return { done, all: lesson.stages.length };
 }
+
+// Wybór poziomu trudności (zapamiętywany).
+function diffHTML() {
+  const k = diffKey();
+  return `<div class="diff" role="radiogroup" aria-label="Poziom trudności">${Object.entries(DIFFS).map(([id, d]) =>
+    `<button role="radio" aria-checked="${id === k}" class="${id === k ? 'on' : ''}" data-d="${id}">${d.name}</button>`).join('')}</div>
+    <div class="dsub" id="dsub">${DIFFS[k].sub}</div>`;
+}
+function bindDiff(rerender) {
+  $$('.diff button').forEach(b => b.onclick = () => { setDiff(b.dataset.d); rerender(); });
+}
+
+const rundy = n => `${n} ${n >= 2 && n <= 4 ? 'rundy' : 'rund'}`;
 
 // ---------- ekrany ----------
 function welcome() {
@@ -99,6 +112,7 @@ function lessonScreen(id) {
   const l = f.lesson;
   view.innerHTML = `<a class="back" href="#mapa">← Mapa</a>
     <div class="lhead"><span class="mute">${f.region.name}</span><h1>${l.name}</h1></div>
+    ${diffHTML()}
     <div class="stack">${l.stages.map((s, i) => {
       const open = stageOpen(l, i), rec = stage(l.id, s.id);
       const cls = [rec.wins ? 'done' : open ? 'open' : 'locked', s.boss ? 'boss' : ''].join(' ');
@@ -108,9 +122,10 @@ function lessonScreen(id) {
       const m = MONSTERS[s.monster];
       const evo = (S.dex[s.monster]?.wins || 0) >= EVO_WINS;
       return `<a class="stage ${cls}" href="${stageHref(l, s)}"><div class="pic">${open ? monsterSVG(m, { evolved: evo }) : silhouetteSVG()}</div>
-        <div><div class="nm">${open ? (evo ? m.evo : m.name) : '???'}</div><div class="ty">${s.boss ? 'BOSS ARENY' : m.type} · ${s.rounds} rundy</div></div>
+        <div><div class="nm">${open ? (evo ? m.evo : m.name) : '???'}</div><div class="ty">${s.boss ? 'BOSS ARENY' : m.type} · ${rundy(Math.max(2, s.rounds + diff().rounds))}</div></div>
         <div class="right">${open ? starsHTML(rec.stars) : 'zablokowane'}</div></a>`;
     }).join('')}</div>`;
+  bindDiff(() => lessonScreen(id));
 }
 
 function dex() {
@@ -140,6 +155,8 @@ function profile() {
     <textarea id="code" placeholder="Wklej tutaj kod postępu z innego urządzenia" aria-label="Kod postępu"></textarea>
     <button class="btn alt" id="imp">Wczytaj kod</button>
     <h2 class="sec">Ustawienia</h2>
+    <span class="mute">Poziom trudności walk</span>
+    ${diffHTML()}
     <form id="nf" class="row" style="flex-wrap:nowrap"><input id="nick" maxlength="20" value="${esc(S.nick)}" aria-label="Nick"><button class="btn alt">Zapisz</button></form>
     <div id="rz"><button class="btn alt" id="rst">Zacznij od zera</button></div>
   </div>`;
@@ -153,6 +170,7 @@ function profile() {
     try { importCode($('#code').value); toast('Postęp wczytany!'); hud(); profile(); }
     catch (e) { toast('Ten kod nie działa'); }
   };
+  bindDiff(profile);
   $('#nf').onsubmit = e => { e.preventDefault(); S.nick = $('#nick').value.trim() || 'Łowca'; save(); toast('Zapisano'); profile(); };
   $('#rst').onclick = () => {
     $('#rz').innerHTML = `<div class="card stack"><b>Na pewno? Stracisz cały postęp.</b><div class="row">

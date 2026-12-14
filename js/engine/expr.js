@@ -171,8 +171,9 @@ export const LEVELS = {
     test: t => t.some(x => x.t === '(') && new Set(t.filter(x => x.t === 'o').map(x => PREC[x.v])).size === 2 },
 };
 
-export function generate(levelKey) {
-  const o = LEVELS[levelKey];
+export function generate(levelKey, scale = 1) {
+  const L = LEVELS[levelKey];
+  const o = { ...L, max: Math.max(5, Math.round(L.max * scale)), limit: Math.round(L.limit * Math.max(1, scale * scale)) };
   for (let tries = 0; tries < 5000; tries++) {
     const n = levelKey === 'boss' ? rnd(4, 5) : o.n;
     const t = tokensOf(tree(n, o));

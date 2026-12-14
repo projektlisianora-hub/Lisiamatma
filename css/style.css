@@ -215,3 +215,11 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 .skyline .t{z-index:1}
 .btn{text-decoration:none}
 .result .big .stars{font-size:44px}
+
+/* poziom trudności */
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px}
+.diff button{min-height:48px;border-radius:12px;font-family:var(--f-title);font-weight:700;color:var(--mute)}
+.diff button.on{background:var(--panel2);color:var(--ink);box-shadow:0 0 0 2px var(--c)}
+.diff button[data-d=easy]{--c:var(--lime)}.diff button[data-d=normal]{--c:var(--cyan)}.diff button[data-d=hard]{--c:var(--red)}
+.dsub{font-size:13px;color:var(--mute);margin:6px 2px 14px}
+.tcap{font-size:12px;color:var(--mute);margin-top:4px}

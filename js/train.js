@@ -80,7 +80,7 @@ export function training(view, { lesson, next }) {
           <div class="rule"><div class="k">× :</div><div><b>Mnożenie i dzielenie</b><br><span class="mute">od lewej do prawej</span></div></div>
           <div class="rule"><div class="k">+ −</div><div><b>Dodawanie i odejmowanie</b><br><span class="mute">od lewej do prawej</span></div></div>
         </div>
-        ${bitSay('W walce najpierw klikasz <b>znak działania</b>, które liczysz, potem wybierasz wynik. Szybka odpowiedź (pasek czasu) = <b>cios krytyczny</b>. Każdy błąd kosztuje tarczę, a masz trzy.', '', 'wow')}`,
+        ${bitSay('W walce najpierw klikasz <b>znak działania</b>, które liczysz, potem wybierasz wynik. Szybka odpowiedź (zanim zniknie pasek czasu) = <b>cios krytyczny</b>. Czas nie odbiera tarcz, tylko błędy. Poziom trudności zmienisz na ekranie lekcji.', '', 'wow')}`,
     },
   ];
 

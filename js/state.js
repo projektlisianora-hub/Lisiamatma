@@ -93,6 +93,16 @@ export function giveBadge(id) {
 
 export const EVO_WINS = 3;
 
+// ---- Poziomy trudności ----
+export const DIFFS = {
+  easy: { name: 'Łatwy', sub: 'Dużo czasu, 5 tarcz, mniejsze liczby', crit: 15000, shields: 5, rounds: -1, scale: 0.6, xp: 0.7 },
+  normal: { name: 'Normalny', sub: 'Klasyczna walka: 3 tarcze', crit: 10000, shields: 3, rounds: 0, scale: 1, xp: 1 },
+  hard: { name: 'Trudny', sub: 'Mało czasu, większe liczby, dłuższe walki, XP x1,5', crit: 5000, shields: 3, rounds: 1, scale: 1.6, xp: 1.5 },
+};
+export const diffKey = () => (DIFFS[S.settings.diff] ? S.settings.diff : 'normal');
+export const diff = () => DIFFS[diffKey()];
+export function setDiff(k) { if (DIFFS[k]) { S.settings.diff = k; save(); } }
+
 export function stage(lessonId, stageId) { return S.stages[`${lessonId}/${stageId}`] || { stars: 0, wins: 0 }; }
 
 export function recordWin(lessonId, stageId, stars, monsterId) {

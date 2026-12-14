@@ -2,19 +2,20 @@
 import * as E from './engine/expr.js';
 import { MONSTERS } from './content/world.js';
 import { monsterSVG } from './art.js';
-import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf } from './state.js';
+import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff } from './state.js';
 import { sfx } from './sound.js';
 import { $, $$, exprHTML, bitSay, starsHTML } from './ui.js';
 
-const CRIT_MS = 6000;
 const PROMPTS = ['Które działanie najpierw?', 'Twój ruch. Co liczysz teraz?', 'Wybierz działanie do ataku!', 'Gdzie uderzasz?'];
 
 export function battle(view, { lesson, stage, next, onDone }) {
   const m = MONSTERS[stage.monster];
   const evolved = (S.dex[stage.monster]?.wins || 0) >= 3;
-  const rounds = Array.from({ length: stage.rounds }, () => E.generate(stage.level));
+  const D = diff();
+  const CRIT_MS = D.crit;
+  const rounds = Array.from({ length: Math.max(2, stage.rounds + D.rounds) }, () => E.generate(stage.level, D.scale));
   const total = rounds.reduce((s, t) => s + E.stepCount(t), 0);
-  const st = { r: 0, tokens: rounds[0], phase: 'pick', at: -1, shields: 3, mistakes: 0, combo: 0, maxCombo: 0,
+  const st = { r: 0, tokens: rounds[0], phase: 'pick', at: -1, shields: D.shields, mistakes: 0, combo: 0, maxCombo: 0,
     crits: 0, done: 0, xp: 0, t0: 0, timer: null, over: false };
 
   view.innerHTML = `
@@ -27,15 +28,16 @@ export function battle(view, { lesson, stage, next, onDone }) {
     </div>
     <div class="pbar"><div class="shields" id="sh"></div><div class="combo" id="cb"></div></div>
     <div class="timer"><i id="tm"></i></div>
+    <div class="tcap">Pasek to czas na cios krytyczny. Gdy minie, walczysz dalej bez kary.</div>
     <div id="talk" style="margin-top:12px"></div>
     <div id="ex"></div>
     <div id="ch"></div>`;
 
   const hud = () => {
-    $('#sh').innerHTML = [0, 1, 2].map(k => `<i class="${k < st.shields ? '' : 'lost'}"></i>`).join('');
+    $('#sh').innerHTML = Array.from({ length: D.shields }, (_, k) => k).map(k => `<i class="${k < st.shields ? '' : 'lost'}"></i>`).join('');
     $('#cb').textContent = st.combo >= 2 ? `COMBO x${st.combo}` : '';
     $('#hp').style.width = `${100 * (1 - st.done / total)}%`;
-    $('#rnd').textContent = `${m.type} · runda ${Math.min(st.r + 1, rounds.length)}/${rounds.length}`;
+    $('#rnd').textContent = `${D.name} · runda ${Math.min(st.r + 1, rounds.length)}/${rounds.length}`;
   };
 
   const talk = (html) => { $('#talk').innerHTML = html; };
@@ -140,6 +142,7 @@ export function battle(view, { lesson, stage, next, onDone }) {
     const firstCatch = !S.dex[stage.monster];
     let xp = st.xp + stars * 10;
     if (stage.boss) xp = Math.round(xp * 1.5);
+    xp = Math.round(xp * D.xp);
     const { evolved: evoNow } = recordWin(lesson.id, stage.id, stars, stage.monster);
     const lvlUp = addXP(xp);
     const nb = st.newBadges;
