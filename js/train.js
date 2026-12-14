@@ -3,6 +3,7 @@ import * as E from './engine/expr.js';
 import { markDone, addXP, stage } from './state.js';
 import { sfx } from './sound.js';
 import { $, $$, exprHTML, bitSay } from './ui.js';
+import { TRAININGS } from './content/training.js';
 
 // Demo, które liczy wyrażenie krok po kroku po naciśnięciu przycisku.
 function demo(el, text, note) {
@@ -39,7 +40,7 @@ const why = (t, i) => {
 };
 
 export function training(view, { lesson, next }) {
-  const slides = [
+  const slides = TRAININGS[lesson.id] || [
     {
       html: `${bitSay('Hej, jestem <b>Bit</b>. Potwory z Neon City zastawiają jedną pułapkę: <b>kolejność działań</b>. Sprawdźmy, czy dasz się złapać.')}
         <div class="card" style="text-align:center"><p class="mute" style="margin:0">Ile to jest?</p>${exprHTML(E.parse('2 + 3 × 4'))}

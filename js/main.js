@@ -4,6 +4,7 @@ import { monsterSVG, silhouetteSVG, foxSVG } from './art.js';
 import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff } from './state.js';
 import { battle } from './battle.js';
 import { training } from './train.js';
+import { quiz } from './quiz.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
 
 const view = $('#view');
@@ -22,7 +23,12 @@ function hud() {
 $('#snd').onclick = () => { S.settings.sound = !S.settings.sound; save(); hud(); };
 
 // ---------- pomocnicze ----------
+function regionDone(lesson) {
+  const r = REGIONS.find(x => (x.lessons || []).includes(lesson));
+  return r.lessons.filter(l => !l.final).every(l => l.stages.every(st => stage(l.id, st.id).wins > 0));
+}
 function stageOpen(lesson, idx) {
+  if (lesson.final && idx === 0) return regionDone(lesson);
   if (idx === 0) return true;
   const prev = lesson.stages[idx - 1];
   return stage(lesson.id, prev.id).wins > 0;
@@ -92,9 +98,15 @@ function map() {
   const r = REGIONS[0];
   view.innerHTML = `
     <div class="skyline">${SKYLINE}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
-    ${S.nick ? `<p class="mute" style="margin:14px 0 0">Łowca <b style="color:var(--ink)">${esc(S.nick)}</b> · ${rankOf(levelOf(S.xp))}</p>` : ''}
+    ${S.nick ? `<p class="mute" style="margin:14px 0 0"><b style="color:var(--ink)">${esc(S.nick)}</b> · ranga: ${rankOf(levelOf(S.xp))}</p>` : ''}
     <div class="path">${r.lessons.map((l, i) => {
       if (l.soon) return `<div class="node soon"><span class="n">${i + 1}</span><span class="nm">${l.name}</span><span class="tag">w budowie</span></div>`;
+      if (l.final) {
+        const ls = r.lessons.filter(x => !x.final), ok = ls.filter(x => x.stages.every(st => stage(x.id, st.id).wins > 0)).length;
+        const won = stage(l.id, 'boss').wins > 0;
+        if (!regionDone(l)) return `<div class="node final soon"><span class="n">★</span><span><span class="nm">${l.name}</span><br><span class="mute" style="font-size:13px">Ukończ wszystkie lekcje: ${ok}/${ls.length}</span></span><span class="tag">zablokowana</span></div>`;
+        return `<a class="node final ${won ? 'done' : 'open'}" href="#walka-${l.id}-boss"><span class="n">★</span><span><span class="nm">${l.name}</span><br><span class="mute" style="font-size:13px">Strażnik krainy czeka</span></span><span class="tag">${won ? 'pokonany' : 'WALCZ'}</span></a>`;
+      }
       const p = lessonProgress(l);
       const done = p.done === p.all;
       return `<a class="node ${done ? 'done' : 'open'}" href="#lekcja-${l.id}"><span class="n">${i + 1}</span>
@@ -195,7 +207,7 @@ function route() {
     const f = findLesson(a);
     const i = f ? f.lesson.stages.findIndex(s => s.id === b) : -1;
     if (i < 0 || !stageOpen(f.lesson, i)) lessonScreen(a);
-    else { const st = f.lesson.stages[i]; battle(view, { lesson: f.lesson, stage: st, next: nextHref(f.lesson, st), onDone: hud }); }
+    else { const st = f.lesson.stages[i]; (st.mode === 'quiz' ? quiz : battle)(view, { lesson: f.lesson, stage: st, next: nextHref(f.lesson, st), onDone: hud }); }
   } else if (p === 'dex') dex();
   else if (p === 'profil') profile();
   else map();

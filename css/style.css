@@ -223,3 +223,61 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 .diff button[data-d=easy]{--c:var(--lime)}.diff button[data-d=normal]{--c:var(--cyan)}.diff button[data-d=hard]{--c:var(--red)}
 .dsub{font-size:13px;color:var(--mute);margin:6px 2px 14px}
 .tcap{font-size:12px;color:var(--mute);margin-top:4px}
+
+/* zadania */
+.task{margin-top:12px}
+.bigq{font-family:var(--f-title);font-weight:700;font-size:clamp(26px,7vw,38px);text-align:center;margin:8px 0;overflow-wrap:anywhere}
+.bigq .hl{color:#12051d;background:var(--pink);border-radius:8px;padding:0 4px;box-shadow:0 0 16px var(--pink)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 2px;font-size:.85em}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 3px 2px}
+.frac span:last-child{padding:2px 3px 0}
+.vis{display:block;width:100%;height:auto;margin:6px auto}
+.pvrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pv{display:grid;justify-items:center;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 6px;min-width:60px;cursor:pointer}
+.pv b{font-family:var(--f-title);font-size:34px}
+.pv span{font-size:11px;color:var(--mute)}
+.pv.on{border-color:var(--pink);box-shadow:0 0 16px #ff3df266}
+/* słupki */
+.colw{display:grid;justify-content:center;gap:2px;font-family:var(--f-title);font-weight:700;font-size:clamp(30px,8vw,40px);margin:8px 0}
+.cr{display:grid;grid-template-columns:repeat(calc(var(--w) + 1),1.1em);text-align:center}
+.cr.line{border-bottom:3px solid var(--ink);padding-bottom:2px}
+.cr.carry{font-size:.45em;color:var(--lime);height:1.3em;align-items:end}
+.cr.carry.neg{color:var(--red)}
+.cr.res{color:var(--lime)}
+.cs{color:var(--cyan)}
+.cc.cur{color:#12051d;background:var(--cyan);border-radius:8px;animation:glow 1.4s infinite;--c:var(--cyan)}
+.divw{display:grid;justify-content:center;font-family:var(--f-title);font-weight:700;font-size:clamp(28px,8vw,38px);margin:8px 0}
+.divw .dq,.divw .dd{display:grid;grid-auto-flow:column;grid-auto-columns:1.1em;text-align:center}
+.divw .dq{color:var(--lime);border-bottom:3px solid var(--ink)}
+.divnote{font-family:var(--f-body);font-weight:400;font-size:16px;color:var(--mute);text-align:center;margin-top:6px}
+.dnote{text-align:center;color:var(--mute);min-height:3em}
+/* klawiatura */
+.kpd{display:grid;gap:8px;max-width:360px;margin:0 auto}
+.kin{font-family:var(--f-title);font-weight:700;font-size:34px;text-align:center;background:var(--panel2);border:2px solid var(--cyan);border-radius:14px;padding:6px;min-height:58px}
+.kin.bad{animation:shake .4s;border-color:var(--red)}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kgrid button,.kback{min-height:54px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);font-family:var(--f-title);font-weight:700;font-size:24px}
+.kgrid button:active{border-color:var(--cyan)}
+.kgrid button.ok{background:var(--pink);color:#12051d;border-color:var(--pink)}
+.kback{font-size:16px}
+/* tablica mnożenia */
+.tt{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;font-family:var(--f-title);font-size:12px}
+.tt .th{display:grid;place-items:center;color:var(--cyan);font-weight:700;aspect-ratio:1}
+.tt button{aspect-ratio:1;border-radius:4px;background:var(--panel2);font-size:11px;font-weight:700;padding:0}
+.tt button.sq{background:#ff3df233}
+.tt button.on{background:#33f0ff33}
+/* sito */
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;font-family:var(--f-title);font-weight:700;text-align:center;margin-top:10px}
+.sieve span{padding:6px 0;border-radius:8px;background:var(--panel2);color:var(--lime)}
+.sieve span.x{color:#4b3d75;text-decoration:line-through;background:transparent}
+.node.final{background:linear-gradient(120deg,#3a1440,var(--panel))}
+.node.final .n{color:var(--amber)}
+.rule .k .frac{font-size:.6em}
+.rule .k{width:auto;min-width:46px;padding:0 6px;font-size:22px}
+.steppers{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin-top:8px}
+.stp{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stp button{width:48px;height:48px;border-radius:12px;background:var(--panel2);border:2px solid var(--line);font-family:var(--f-title);font-weight:700;font-size:22px}
+.arena.compact .mwrap{height:min(30vw,140px)}
+.arena.compact{padding-bottom:2px}
+.kgrid button,.kback{min-height:50px}
+.task .bigq{margin:4px 0}

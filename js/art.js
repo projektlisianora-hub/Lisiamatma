@@ -43,6 +43,20 @@ export function monsterSVG(m, opts = {}) {
       <text x="148" y="138" font-family="Chakra Petch, monospace" font-size="90" font-weight="700" fill="${c}" filter="url(#${id}f)">)</text>`;
     shape = `<path d="M100 40 C150 40 160 80 158 116 C156 160 130 178 100 178 C70 178 44 160 42 116 C40 80 50 40 100 40 Z" ${body}/>`;
     face = eyesSVG(2, 100, 98, 22, 14, '#fff') + `<path d="M80 130 q20 -10 40 0 q-20 18 -40 0 Z" fill="#0b0716"/>` + glyph(164, 20);
+  } else if (m.shape === 'square') {
+    extra = `<path d="M100 44 V20" stroke="${c}" stroke-width="4"/><circle cx="100" cy="16" r="7" fill="${c}" filter="url(#${id}f)"/>
+      <rect x="22" y="96" width="18" height="34" rx="6" fill="${c2}" stroke="${c}" stroke-width="2"/><rect x="160" y="96" width="18" height="34" rx="6" fill="${c2}" stroke="${c}" stroke-width="2"/>
+      <rect x="66" y="166" width="18" height="18" rx="4" fill="${c2}" stroke="${c}" stroke-width="2"/><rect x="116" y="166" width="18" height="18" rx="4" fill="${c2}" stroke="${c}" stroke-width="2"/>`;
+    shape = `<rect x="40" y="44" width="120" height="124" rx="22" ${body}/>`;
+    face = eyesSVG(m.eyes, 100, 92, 22, 12, '#fff') + `<rect x="74" y="120" width="52" height="12" rx="6" fill="#0b0716"/>` + glyph(158, 20);
+  } else if (m.shape === 'tri') {
+    extra = `<path d="M60 160 l-10 22 h18 z M140 160 l10 22 h-18 z" fill="${c2}" stroke="${c}" stroke-width="2"/>`;
+    shape = `<path d="M100 26 L172 166 Q174 172 166 172 H34 Q26 172 28 166 Z" stroke-linejoin="round" ${body}/>`;
+    face = eyesSVG(1, 100, 112, 0, 20, '#fff') + `<path d="M84 144 q16 10 32 0" fill="none" stroke="#0b0716" stroke-width="4" stroke-linecap="round"/>` + glyph(164, 18);
+  } else if (m.shape === 'orb') {
+    extra = `<ellipse cx="100" cy="108" rx="92" ry="20" fill="none" stroke="${c}" stroke-width="3" opacity=".7" transform="rotate(-14 100 108)"/>`;
+    shape = `<circle cx="100" cy="106" r="64" ${body}/>`;
+    face = eyesSVG(m.eyes, 100, 96, 22, 12, '#fff') + `<path d="M80 128 q20 14 40 0" fill="none" stroke="#0b0716" stroke-width="4" stroke-linecap="round"/>` + glyph(160, 18);
   } else {
     extra = `<path d="M50 70 L40 24 L70 56 L84 14 L100 50 L116 14 L130 56 L160 24 L150 70 Z" fill="${c}" stroke="${c2}" stroke-width="2" filter="url(#${id}f)"/>
       <path d="M36 120 q-26 10 -22 40 q14 -14 30 -12 M164 120 q26 10 22 40 q-14 -14 -30 -12" fill="${c2}" stroke="${c}" stroke-width="3"/>`;

@@ -2,9 +2,10 @@
 import * as E from './engine/expr.js';
 import { MONSTERS } from './content/world.js';
 import { monsterSVG } from './art.js';
-import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff } from './state.js';
+import { S, giveBadge, diff } from './state.js';
+import { winScreen, loseScreen } from './result.js';
 import { sfx } from './sound.js';
-import { $, $$, exprHTML, bitSay, starsHTML } from './ui.js';
+import { $, $$, exprHTML, bitSay } from './ui.js';
 
 const PROMPTS = ['Które działanie najpierw?', 'Twój ruch. Co liczysz teraz?', 'Wybierz działanie do ataku!', 'Gdzie uderzasz?'];
 
@@ -28,7 +29,7 @@ export function battle(view, { lesson, stage, next, onDone }) {
     </div>
     <div class="pbar"><div class="shields" id="sh"></div><div class="combo" id="cb"></div></div>
     <div class="timer"><i id="tm"></i></div>
-    <div class="tcap">Pasek to czas na cios krytyczny. Gdy minie, walczysz dalej bez kary.</div>
+    <div class="tcap">Pasek = czas na cios krytyczny (bez kary, gdy minie).</div>
     <div id="talk" style="margin-top:12px"></div>
     <div id="ex"></div>
     <div id="ch"></div>`;
@@ -135,60 +136,14 @@ export function battle(view, { lesson, stage, next, onDone }) {
 
   st.newBadges = [];
 
+  const ctx = () => ({ lesson, stage, next, onDone, evolvedBefore: evolved, retry: () => battle(view, { lesson, stage, next, onDone }) });
   function win() {
     st.over = true;
-    sfx.win();
-    const stars = st.mistakes === 0 ? 3 : st.mistakes === 1 ? 2 : 1;
-    const firstCatch = !S.dex[stage.monster];
-    let xp = st.xp + stars * 10;
-    if (stage.boss) xp = Math.round(xp * 1.5);
-    xp = Math.round(xp * D.xp);
-    const { evolved: evoNow } = recordWin(lesson.id, stage.id, stars, stage.monster);
-    const lvlUp = addXP(xp);
-    const nb = st.newBadges;
-    if (giveBadge('pierwsza')) nb.push('pierwsza');
-    if (stars === 3 && giveBadge('czysto')) nb.push('czysto');
-    if (st.crits >= 5 && giveBadge('krytyk')) nb.push('krytyk');
-    if (stage.boss && giveBadge('boss1')) nb.push('boss1');
-    if (evoNow && giveBadge('ewolucja')) nb.push('ewolucja');
-    if (lvlUp) setTimeout(sfx.level, 700);
-    const lvl = levelOf(S.xp);
-
-    view.innerHTML = `<div class="result">
-      <h1>${stage.boss ? 'BOSS POKONANY!' : 'Wygrana!'}</h1>
-      <div class="mon">${monsterSVG(m, { evolved: evoNow || evolved })}</div>
-      <div class="big">${starsHTML(stars)}</div>
-      ${firstCatch ? `<div class="newbadge"><b>${m.name}</b> trafia do Twojego Dexu!</div>` : ''}
-      ${evoNow ? `<div class="newbadge">Ewolucja! <b>${m.name}</b> zmienia się w <b>${m.evo}</b>!</div>` : ''}
-      ${lvlUp ? `<div class="newbadge">Awans! Poziom <b>${lvl}</b> · ${rankOf(lvl)}</div>` : ''}
-      ${nb.map(id => `<div class="newbadge">Nowa odznaka: <b>${BADGES[id].name}</b> · ${BADGES[id].desc}</div>`).join('')}
-      <div class="stats">
-        <div><b>+${xp}</b><span>XP</span></div>
-        <div><b>${st.maxCombo}</b><span>najdłuższe combo</span></div>
-        <div><b>${st.crits}</b><span>krytyki</span></div>
-      </div>
-      ${bitSay(stars === 3 ? 'Ani jednego błędu. Szacun!' : stars === 2 ? 'Prawie idealnie. Zagrasz na 3 gwiazdki?' : 'Wygrana to wygrana! Powtórka da więcej gwiazdek.', 'good', 'wow')}
-      <div class="stack" style="width:100%">
-        ${next ? `<a class="btn wide" href="${next}">Dalej</a>` : `<a class="btn wide" href="#mapa">Wróć na mapę</a>`}
-        <button class="btn alt wide" id="again">Walcz jeszcze raz</button>
-      </div></div>`;
-    $('#again').onclick = () => battle(view, { lesson, stage, next, onDone });
-    onDone?.();
+    winScreen(view, { ...ctx(), mistakes: st.mistakes, xp: st.xp, maxCombo: st.maxCombo, crits: st.crits, newBadges: st.newBadges });
   }
-
   function lose() {
-    sfx.lose();
-    view.innerHTML = `<div class="result">
-      <h1>Potwór wygrał…</h1>
-      <div class="mon">${monsterSVG(m, { evolved })}</div>
-      <p class="mute">Tym razem. Zadane obrażenia: ${Math.round(100 * st.done / total)}%.</p>
-      ${bitSay('Pamiętaj: <b>nawiasy</b> → <b>× i :</b> od lewej → <b>+ i −</b> od lewej. Dasz radę!', '', 'ok')}
-      <div class="stack" style="width:100%">
-        <button class="btn wide" id="again">Spróbuj jeszcze raz</button>
-        <a class="btn alt wide" href="#trening-${lesson.id}">Powtórz trening</a>
-      </div></div>`;
-    $('#again').onclick = () => battle(view, { lesson, stage, next, onDone });
-    onDone?.();
+    loseScreen(view, { ...ctx(), pct: Math.round(100 * st.done / total),
+      tip: 'Pamiętaj: <b>nawiasy</b> → <b>× i :</b> od lewej → <b>+ i −</b> od lewej. Dasz radę!' });
   }
 
   pickPhase();

@@ -79,7 +79,9 @@ export const BADGES = {
   czysto: { name: 'Bez skazy', desc: 'Wygraj walkę bez żadnego błędu' },
   combo10: { name: 'Combo x10', desc: 'Zrób 10 poprawnych ruchów z rzędu' },
   krytyk: { name: 'Snajper', desc: 'Zadaj 5 ciosów krytycznych w jednej walce' },
-  boss1: { name: 'Odznaka Neon City', desc: 'Pokonaj Nawiasaurusa' },
+  boss1: { name: 'Pogromca Nawiasaurusa', desc: 'Pokonaj bossa kolejności działań' },
+  tabliczka: { name: 'Mistrz tabliczki', desc: 'Pokonaj Tabliczora' },
+  neon: { name: 'Odznaka Neon City', desc: 'Pokonaj Strażnika krainy Neon City' },
   ewolucja: { name: 'Ewolucja', desc: 'Doprowadź potwora do ewolucji' },
   seria3: { name: 'Płomień', desc: 'Ucz się 3 dni z rzędu' },
 };

@@ -6,4 +6,5 @@
 - Nowa lekcja: dopisz ją w `js/content/world.js`; jeśli potrzebuje nowego typu zadań, dodaj silnik w `js/engine/` z testami w `tests/`.
 - Zapis w `localStorage` pod kluczem `lisiamatma.save.v1` — zmiany muszą być wstecznie zgodne.
 - Routing przez proste hashe: `#mapa`, `#lekcja-ID`, `#trening-ID`, `#walka-ID-ETAP`, `#dex`, `#profil`.
-- Przed commitem: `node tests/expr.test.mjs` i sprawdzenie w przeglądarce na szerokości telefonu.
+- Nowe generatory zadań dopisuj w `js/engine/tasks.js` (rejestr `GEN`); walka typu quiz podpina się przez `mode: 'quiz', gen: '...'` w `world.js`. Treningi: `js/content/training.js`.
+- Przed commitem: `node tests/expr.test.mjs`, `node tests/tasks.test.mjs` i sprawdzenie w przeglądarce na szerokości telefonu.
