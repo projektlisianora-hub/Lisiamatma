@@ -1,0 +1,77 @@
+// Grafika wektorowa: cyber-potwory i lis Bit. Wszystko rysowane kodem (SVG).
+
+let uid = 0;
+
+function eyesSVG(n, cx, cy, spread, r, color) {
+  const xs = n === 1 ? [0] : n === 2 ? [-1, 1] : n === 3 ? [-1.2, 0, 1.2] : [-1.5, -0.5, 0.5, 1.5];
+  return xs.map((k, i) => {
+    const x = cx + k * spread, y = cy + (n === 3 && i === 1 ? -r * 0.9 : 0) + (n === 4 && (i === 0 || i === 3) ? r * 0.5 : 0);
+    return `<g class="eye"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.1}" fill="#0b0716" stroke="${color}" stroke-width="2.5"/>
+      <circle cx="${x + r * 0.2}" cy="${y + r * 0.1}" r="${r * 0.45}" fill="${color}"/>
+      <circle cx="${x + r * 0.35}" cy="${y - r * 0.15}" r="${r * 0.16}" fill="#fff"/></g>`;
+  }).join('');
+}
+
+export function monsterSVG(m, opts = {}) {
+  const id = 'm' + (++uid);
+  const evo = !!opts.evolved;
+  const c = m.color, c2 = m.color2;
+  const defs = `<defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+    <radialGradient id="${id}a"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  const aura = `<circle cx="100" cy="108" r="${evo ? 92 : 80}" fill="url(#${id}a)"/>` +
+    (evo ? `<circle cx="100" cy="108" r="86" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 8" class="spin"/>` : '');
+  const body = `fill="url(#${id}g)" stroke="${c}" stroke-width="3" filter="url(#${id}f)"`;
+  let shape = '', face = '', extra = '';
+  const glyph = (y, size) => `<text x="100" y="${y}" text-anchor="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="${size}" fill="#0b0716" opacity=".75">${m.glyph}</text>`;
+  const horns = evo ? `<path d="M62 52 L48 18 L76 44 Z M138 52 L152 18 L124 44 Z" fill="${c}" filter="url(#${id}f)"/>` : '';
+
+  if (m.shape === 'hex') {
+    extra = `<path d="M70 160 l-6 22 h16 z M130 160 l6 22 h-16 z" fill="${c2}" stroke="${c}" stroke-width="2"/>
+      <path d="M85 50 l7 -18 l7 18 M101 50 l7 -18 l7 18" fill="${c}" stroke="${c}" stroke-width="2"/>`;
+    shape = `<polygon points="100,42 158,74 158,140 100,172 42,140 42,74" ${body}/>`;
+    face = eyesSVG(2, 100, 96, 24, 13, '#fff') + `<path d="M78 126 q22 16 44 0" fill="none" stroke="#0b0716" stroke-width="4" stroke-linecap="round"/>
+      <path d="M86 128 l4 6 l4 -5 M106 129 l4 5 l4 -6" fill="#fff"/>` + glyph(160, 22);
+  } else if (m.shape === 'diamond') {
+    extra = `<path d="M30 110 q-14 -20 4 -38 M170 110 q14 -20 -4 -38" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    shape = `<polygon points="100,28 168,108 100,184 32,108" ${body}/>`;
+    face = eyesSVG(3, 100, 100, 24, 11, '#fff') + `<path d="M82 134 h36" stroke="#0b0716" stroke-width="5" stroke-linecap="round"/>` + glyph(166, 22);
+  } else if (m.shape === 'blob') {
+    extra = `<text x="22" y="138" font-family="Chakra Petch, monospace" font-size="90" font-weight="700" fill="${c}" filter="url(#${id}f)">(</text>
+      <text x="148" y="138" font-family="Chakra Petch, monospace" font-size="90" font-weight="700" fill="${c}" filter="url(#${id}f)">)</text>`;
+    shape = `<path d="M100 40 C150 40 160 80 158 116 C156 160 130 178 100 178 C70 178 44 160 42 116 C40 80 50 40 100 40 Z" ${body}/>`;
+    face = eyesSVG(2, 100, 98, 22, 14, '#fff') + `<path d="M80 130 q20 -10 40 0 q-20 18 -40 0 Z" fill="#0b0716"/>` + glyph(164, 20);
+  } else {
+    extra = `<path d="M50 70 L40 24 L70 56 L84 14 L100 50 L116 14 L130 56 L160 24 L150 70 Z" fill="${c}" stroke="${c2}" stroke-width="2" filter="url(#${id}f)"/>
+      <path d="M36 120 q-26 10 -22 40 q14 -14 30 -12 M164 120 q26 10 22 40 q-14 -14 -30 -12" fill="${c2}" stroke="${c}" stroke-width="3"/>`;
+    shape = `<path d="M100 54 C160 54 176 96 172 130 C168 168 136 186 100 186 C64 186 32 168 28 130 C24 96 40 54 100 54 Z" ${body}/>`;
+    face = eyesSVG(4, 100, 104, 22, 11, '#fff') +
+      `<path d="M62 140 q38 30 76 0 Z" fill="#0b0716"/><path d="M70 142 l6 10 l6 -8 l6 10 l6 -9 l6 9 l6 -10 l6 8 l6 -10 l6 9" fill="none" stroke="#fff" stroke-width="2.5"/>` + glyph(178, 18);
+  }
+  return `<svg viewBox="0 0 200 200" class="monster ${evo ? 'evo' : ''}" role="img" aria-label="${m.name}">${defs}${aura}${extra}${horns}<g class="bodyg">${shape}${face}</g></svg>`;
+}
+
+export function silhouetteSVG() {
+  return `<svg viewBox="0 0 200 200" class="monster sil" role="img" aria-label="Nieznany potwór">
+    <path d="M100 40 C150 40 160 80 158 116 C156 160 130 178 100 178 C70 178 44 160 42 116 C40 80 50 40 100 40 Z" fill="#2a2140" stroke="#3d3160" stroke-width="3"/>
+    <text x="100" y="130" text-anchor="middle" font-family="Chakra Petch, monospace" font-size="60" font-weight="700" fill="#4b3d75">?</text></svg>`;
+}
+
+// Bit — cyber-lis, przewodnik gracza.
+export function foxSVG(size = 64, mood = 'ok') {
+  const id = 'f' + (++uid);
+  const mouth = mood === 'sad' ? 'M42 70 q8 -6 16 0' : mood === 'wow' ? 'M46 68 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0' : 'M40 66 q10 9 20 0';
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="fox" role="img" aria-label="Bit, cyber-lis">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff4f1f"/></linearGradient></defs>
+    <path d="M14 8 L36 34 L22 46 Z M86 8 L64 34 L78 46 Z" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
+    <path d="M20 16 L32 33 L24 40 Z M80 16 L68 33 L76 40 Z" fill="#3a1030"/>
+    <path d="M50 24 C74 24 88 40 88 54 C88 66 70 84 50 90 C30 84 12 66 12 54 C12 40 26 24 50 24 Z" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
+    <path d="M22 60 C30 72 40 80 50 90 C60 80 70 72 78 60 C66 66 58 62 50 62 C42 62 34 66 22 60 Z" fill="#fff1e4"/>
+    <rect x="24" y="40" width="52" height="14" rx="7" fill="#0b0716" stroke="#33f0ff" stroke-width="2"/>
+    <rect x="30" y="44" width="14" height="6" rx="3" fill="#33f0ff"/><rect x="56" y="44" width="14" height="6" rx="3" fill="#33f0ff"/>
+    <circle cx="50" cy="60" r="4" fill="#0b0716"/>
+    <path d="${mouth}" fill="none" stroke="#0b0716" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}

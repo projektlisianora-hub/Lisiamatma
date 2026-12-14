@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lisia Matma: Cyber Arena</title>
+<meta name="claude:search" content="Gra edukacyjna do nauki matematyki w stylu cyber-areny: gracz walczy z neonowymi potworami, rozwiązując zadania krok po kroku. Pierwsza kraina uczy kolejności wykonywania działań, z treningiem, walkami, bossem, kolekcją potworów i punktami doświadczenia. Ciemna, neonowa oprawa przypominająca gry z kolekcjonowaniem stworów.">
+<meta name="description" content="Darmowa gra do nauki matematyki. Walcz z cyber-potworami, zdobywaj XP i odznaki. Bez zakładania konta.">
+<meta name="theme-color" content="#0d0820">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Rubik:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="logo" href="#mapa"><span id="hudfox"></span><span class="txt">Lisia <b>Matma</b></span></a>
+    <div class="lvl" id="hudlvl"></div>
+    <button class="snd" id="snd" aria-label="Dźwięk"></button>
+  </header>
+  <main id="view"><p class="mute">Ładowanie areny…</p></main>
+  <nav class="tabs" id="tabs"><div>
+    <a href="#mapa" data-t="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Mapa</a>
+    <a href="#dex" data-t="dex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>Dex</a>
+    <a href="#profil" data-t="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a>
+  </div></nav>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

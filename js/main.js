@@ -1,0 +1,189 @@
+// Lisia Matma: Cyber Arena — router i ekrany.
+import { REGIONS, MONSTERS, DEX_ORDER, findLesson } from './content/world.js';
+import { monsterSVG, silhouetteSVG, foxSVG } from './art.js';
+import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset } from './state.js';
+import { battle } from './battle.js';
+import { training } from './train.js';
+import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
+
+const view = $('#view');
+
+// ---------- HUD ----------
+function hud() {
+  const lvl = levelOf(S.xp), a = xpFor(lvl), b = xpFor(lvl + 1);
+  const st = streakNow();
+  $('#hudfox').innerHTML = foxSVG(30);
+  $('#hudlvl').innerHTML = `<span class="flame ${st ? '' : 'off'}" title="Seria dni"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M8 0c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 2-5 1-9z"/></svg>${st}</span>
+    <span class="num">LV ${lvl}</span><span class="xpbar" title="${S.xp - a}/${b - a} XP"><i style="width:${100 * (S.xp - a) / (b - a)}%"></i></span>`;
+  $('#snd').innerHTML = S.settings.sound
+    ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>'
+    : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+}
+$('#snd').onclick = () => { S.settings.sound = !S.settings.sound; save(); hud(); };
+
+// ---------- pomocnicze ----------
+function stageOpen(lesson, idx) {
+  if (idx === 0) return true;
+  const prev = lesson.stages[idx - 1];
+  return stage(lesson.id, prev.id).wins > 0;
+}
+function stageHref(lesson, st) {
+  return st.kind === 'train' ? `#trening-${lesson.id}` : `#walka-${lesson.id}-${st.id}`;
+}
+function nextHref(lesson, st) {
+  const i = lesson.stages.indexOf(st);
+  const n = lesson.stages[i + 1];
+  return n ? stageHref(lesson, n) : null;
+}
+function lessonProgress(lesson) {
+  const done = lesson.stages.filter(s => stage(lesson.id, s.id).wins > 0).length;
+  return { done, all: lesson.stages.length };
+}
+
+// ---------- ekrany ----------
+function welcome() {
+  view.innerHTML = `<div class="welcome">
+    <div class="hero">
+      <div class="mons">${monsterSVG(MONSTERS.lewoskret)}${monsterSVG(MONSTERS.nawiasaurus)}${monsterSVG(MONSTERS.nawiasor)}</div>
+      <h1>Cyber <b>Arena</b></h1>
+      <p>Matematyka, która walczy. Pokonuj potwory, zbieraj je do Dexu i zdobywaj kolejne krainy.</p>
+    </div>
+    ${bitSay('Cześć! Jestem <b>Bit</b>, cyber-lis i Twój partner. Jak mam Cię nazywać, łowco?')}
+    <form id="f" class="stack">
+      <label for="nick" class="mute">Twój nick (zostaje tylko na tym urządzeniu)</label>
+      <input id="nick" maxlength="20" autocomplete="off" placeholder="np. NeonLis">
+      <button class="btn wide">Wchodzę do gry</button>
+    </form></div>`;
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    S.nick = $('#nick').value.trim() || 'Łowca';
+    save();
+    location.hash = 'mapa';
+  };
+}
+
+const SKYLINE = `<svg viewBox="0 0 400 170" aria-hidden="true">
+  <circle cx="300" cy="62" r="34" fill="#ff3df2" opacity=".35"/><circle cx="300" cy="62" r="22" fill="#ffb02e" opacity=".55"/>
+  <g fill="#1e0b3d" stroke="#ff3df2" stroke-width="1.2">
+    <rect x="10" y="70" width="34" height="100"/><rect x="50" y="40" width="26" height="130"/><rect x="82" y="88" width="40" height="82"/>
+    <rect x="128" y="20" width="30" height="150"/><rect x="164" y="64" width="44" height="106"/><rect x="214" y="96" width="26" height="74"/>
+    <rect x="246" y="50" width="36" height="120"/><rect x="288" y="104" width="30" height="66"/><rect x="324" y="30" width="28" height="140"/><rect x="358" y="78" width="40" height="92"/>
+  </g>
+  <g fill="#33f0ff" opacity=".8">${Array.from({ length: 46 }, (_, i) => {
+    const xs = [16, 56, 88, 134, 170, 218, 252, 292, 330, 364]; const x = xs[i % 10] + (i * 7) % 18; const y = 50 + ((i * 37) % 100);
+    return `<rect x="${x}" y="${y}" width="4" height="3"/>`; }).join('')}</g>
+  <path d="M0 168 H400" stroke="#33f0ff" stroke-width="2"/>
+</svg>`;
+
+function map() {
+  const r = REGIONS[0];
+  view.innerHTML = `
+    <div class="skyline">${SKYLINE}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
+    ${S.nick ? `<p class="mute" style="margin:14px 0 0">Łowca <b style="color:var(--ink)">${esc(S.nick)}</b> · ${rankOf(levelOf(S.xp))}</p>` : ''}
+    <div class="path">${r.lessons.map((l, i) => {
+      if (l.soon) return `<div class="node soon"><span class="n">${i + 1}</span><span class="nm">${l.name}</span><span class="tag">w budowie</span></div>`;
+      const p = lessonProgress(l);
+      const done = p.done === p.all;
+      return `<a class="node ${done ? 'done' : 'open'}" href="#lekcja-${l.id}"><span class="n">${i + 1}</span>
+        <span><span class="nm">${l.name}</span><br><span class="mute" style="font-size:13px">${p.done}/${p.all} etapów</span></span>
+        <span class="tag">${done ? 'ukończone' : 'GRAJ'}</span></a>`;
+    }).join('')}</div>
+    <h2 class="sec">Kolejne krainy</h2>
+    <div class="regions">${REGIONS.slice(1).map(x => `<div class="region"><span class="dot" style="background:${x.color}"></span>
+      <span><b>${x.name}</b><br><span class="mute" style="font-size:13px">${x.sub}</span></span><span class="tag">zablokowana</span></div>`).join('')}</div>`;
+}
+
+function lessonScreen(id) {
+  const f = findLesson(id);
+  if (!f || f.lesson.soon) return map();
+  const l = f.lesson;
+  view.innerHTML = `<a class="back" href="#mapa">← Mapa</a>
+    <div class="lhead"><span class="mute">${f.region.name}</span><h1>${l.name}</h1></div>
+    <div class="stack">${l.stages.map((s, i) => {
+      const open = stageOpen(l, i), rec = stage(l.id, s.id);
+      const cls = [rec.wins ? 'done' : open ? 'open' : 'locked', s.boss ? 'boss' : ''].join(' ');
+      if (s.kind === 'train') return `<a class="stage ${cls}" href="${stageHref(l, s)}"><div class="pic">${foxSVG(60)}</div>
+        <div><div class="nm">${s.name}</div><div class="ty">Poznaj słabość potworów</div></div>
+        <div class="right">${rec.wins ? '<span style="color:var(--lime)">zaliczony</span>' : '<b style="color:var(--pink)">START</b>'}</div></a>`;
+      const m = MONSTERS[s.monster];
+      const evo = (S.dex[s.monster]?.wins || 0) >= EVO_WINS;
+      return `<a class="stage ${cls}" href="${stageHref(l, s)}"><div class="pic">${open ? monsterSVG(m, { evolved: evo }) : silhouetteSVG()}</div>
+        <div><div class="nm">${open ? (evo ? m.evo : m.name) : '???'}</div><div class="ty">${s.boss ? 'BOSS ARENY' : m.type} · ${s.rounds} rundy</div></div>
+        <div class="right">${open ? starsHTML(rec.stars) : 'zablokowane'}</div></a>`;
+    }).join('')}</div>`;
+}
+
+function dex() {
+  const caught = DEX_ORDER.filter(id => S.dex[id]).length;
+  view.innerHTML = `<div class="lhead"><h1>Cyber-Dex</h1><span class="mute">Złapane: ${caught}/${DEX_ORDER.length}. Pokonaj potwora ${EVO_WINS} razy, a ewoluuje.</span></div>
+    <div class="dexgrid">${DEX_ORDER.map(id => {
+      const m = MONSTERS[id], d = S.dex[id];
+      if (!m || !d) return `<div class="dexc">${silhouetteSVG()}<b>???</b><span class="ty">${m ? 'Spotkasz go w Neon City' : 'Kolejne krainy'}</span></div>`;
+      const evo = d.wins >= EVO_WINS;
+      return `<div class="dexc">${monsterSVG(m, { evolved: evo })}<b>${evo ? m.evo : m.name}</b><span class="ty">${m.type} · wygrane: ${d.wins}</span>
+        <div class="evo" title="Postęp ewolucji"><i style="width:${Math.min(100, 100 * d.wins / EVO_WINS)}%"></i></div><p>${m.lore}</p></div>`;
+    }).join('')}</div>`;
+}
+
+function profile() {
+  const lvl = levelOf(S.xp);
+  const wins = Object.values(S.dex).reduce((s, d) => s + d.wins, 0);
+  view.innerHTML = `<div class="stack">
+    <div class="card pcard">${foxSVG(72, 'wow')}<div><h1>${esc(S.nick || 'Łowca')}</h1>
+      <div class="mute">Poziom ${lvl} · ${rankOf(lvl)} · ${S.xp} XP</div>
+      <div class="mute">Wygrane walki: ${wins} · Seria: ${streakNow()} dni</div></div></div>
+    <h2 class="sec" style="margin-top:12px">Odznaki</h2>
+    <div class="badges">${Object.entries(BADGES).map(([id, b]) => `<div class="badge ${S.badges[id] ? 'on' : ''}"><i>${S.badges[id] ? '★' : '☆'}</i><b>${b.name}</b><span>${b.desc}</span></div>`).join('')}</div>
+    <h2 class="sec">Przenieś postęp</h2>
+    <p class="mute" style="margin:0">Nie ma kont: postęp żyje w tej przeglądarce. Skopiuj kod i wklej go na innym urządzeniu.</p>
+    <button class="btn cyan" id="exp">Kopiuj kod postępu</button>
+    <textarea id="code" placeholder="Wklej tutaj kod postępu z innego urządzenia" aria-label="Kod postępu"></textarea>
+    <button class="btn alt" id="imp">Wczytaj kod</button>
+    <h2 class="sec">Ustawienia</h2>
+    <form id="nf" class="row" style="flex-wrap:nowrap"><input id="nick" maxlength="20" value="${esc(S.nick)}" aria-label="Nick"><button class="btn alt">Zapisz</button></form>
+    <div id="rz"><button class="btn alt" id="rst">Zacznij od zera</button></div>
+  </div>`;
+  $('#exp').onclick = async () => {
+    const code = exportCode();
+    $('#code').value = code;
+    try { await navigator.clipboard.writeText(code); toast('Skopiowano kod postępu'); }
+    catch (e) { $('#code').select(); toast('Zaznaczono kod: skopiuj go ręcznie'); }
+  };
+  $('#imp').onclick = () => {
+    try { importCode($('#code').value); toast('Postęp wczytany!'); hud(); profile(); }
+    catch (e) { toast('Ten kod nie działa'); }
+  };
+  $('#nf').onsubmit = e => { e.preventDefault(); S.nick = $('#nick').value.trim() || 'Łowca'; save(); toast('Zapisano'); profile(); };
+  $('#rst').onclick = () => {
+    $('#rz').innerHTML = `<div class="card stack"><b>Na pewno? Stracisz cały postęp.</b><div class="row">
+      <button class="btn" id="yes">Tak, kasuj</button><button class="btn alt" id="no">Anuluj</button></div></div>`;
+    $('#yes').onclick = () => { reset(); hud(); location.hash = 'mapa'; route(); };
+    $('#no').onclick = profile;
+  };
+}
+
+// ---------- router (#mapa, #lekcja-ID, #trening-ID, #walka-ID-ETAP, #dex, #profil) ----------
+function route() {
+  const h = location.hash.slice(1) || 'mapa';
+  const [p, a, b] = h.split('-');
+  view.classList.remove('flash');
+  $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.t === p || (p !== 'dex' && p !== 'profil' && x.dataset.t === 'mapa')));
+  if (!S.nick && p !== 'profil') welcome();
+  else if (p === 'lekcja') lessonScreen(a);
+  else if (p === 'trening') {
+    const f = findLesson(a);
+    if (!f) map(); else training(view, { lesson: f.lesson, next: nextHref(f.lesson, f.lesson.stages[0]) });
+  } else if (p === 'walka') {
+    const f = findLesson(a);
+    const i = f ? f.lesson.stages.findIndex(s => s.id === b) : -1;
+    if (i < 0 || !stageOpen(f.lesson, i)) lessonScreen(a);
+    else { const st = f.lesson.stages[i]; battle(view, { lesson: f.lesson, stage: st, next: nextHref(f.lesson, st), onDone: hud }); }
+  } else if (p === 'dex') dex();
+  else if (p === 'profil') profile();
+  else map();
+  hud();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', route);
+route();
