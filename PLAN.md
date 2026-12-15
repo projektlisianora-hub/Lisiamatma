@@ -21,6 +21,11 @@
 - Poprawka 7: odwrotność i ujemny wykładnik (schodki, nowe zadania). Poprawka 8: wyłączanie czynnika przed pierwiastek krok po kroku.
 - Kraina 4 **Labirynt Równań**: wyrażenia, wzory skróconego mnożenia, równania (krok po kroku z wyborem przekształcenia), nierówności, przekształcanie wzorów, układy równań, procenty i proporcje + Strażnik Labiryntor.
 
+## Aktualizacja 15.12.2026 (4): fabuła
+- Prolog: rok 2026 → wir cyfr → rok 2089, cyber-matematyczna apokalipsa (dzielenie przez zero w Wielkim Algorytmie) → spotkanie lisa i nadanie imienia → misja odbudowy świata. Obecni gracze widzą skróconą wersję.
+- Cel poboczny: opieka nad lisem (radość, bystrość, chytrość, 0–100%). Start 40%, spadek 4% za każdy dzień bez ćwiczeń, prezent +4% za każdą powtórkę wygranej walki, limit +10% na cechę dziennie (ok. 10 dni po 15 min do 80%).
+- Chronometr (`#kapsula`): powrót do 2026 wymaga pokonania Strażników WSZYSTKICH krain (także przyszłych) i cech lisa ≥ 80%. Po zakończeniu gra działa dalej jako „Wspomnienia z przygody”.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

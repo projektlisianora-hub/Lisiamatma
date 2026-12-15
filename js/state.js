@@ -12,10 +12,11 @@ const fresh = () => ({
   badges: {},          // id -> data zdobycia
   settings: { sound: true },
   seen: {},
+  story: { intro: false, ending: false },
   stats: {},           // 'lekcja/etap' -> { att, wins, losses, starSum, ms, steps, mistakes, ratings: [] }
   fox: freshFox(),
 });
-const freshFox = () => ({ v: 1, name: '', owned: [], eq: {}, pending: 0, offer: null });
+const freshFox = () => ({ v: 1, name: '', owned: [], eq: {}, pending: 0, offer: null, care: null });
 
 export let S = load();
 
@@ -94,6 +95,7 @@ export const BADGES = {
   archiwum: { name: 'Odznaka Archiwum', desc: 'Pokonaj Strażnika Archiwum Pojęć' },
   wieze: { name: 'Odznaka Wież', desc: 'Pokonaj Strażnika Wież Potęg' },
   labirynt: { name: 'Odznaka Labiryntu', desc: 'Pokonaj Strażnika Labiryntu Równań' },
+  powrot: { name: 'Powrót do domu', desc: 'Odbuduj świat i wróć do roku 2026' },
   ewolucja: { name: 'Ewolucja', desc: 'Doprowadź potwora do ewolucji' },
   seria3: { name: 'Płomień', desc: 'Ucz się 3 dni z rzędu' },
 };
@@ -194,3 +196,32 @@ export function rateStage(lessonId, stageId, n) {
   s.ratings = [...(s.ratings || []), n].slice(-10);
   save();
 }
+
+// ---- Opieka nad lisem: radość, bystrość, chytrość (0–100) ----
+// Spadek 4 pkt za każdy dzień bez ćwiczeń, wzrost z nagród za powtórki, limit 10 pkt na cechę dziennie.
+export const CARE = { decay: 4, cap: 10, gain: 4, goal: 80, start: 40 };
+export const TRAITS = { joy: 'Radość', wit: 'Bystrość', cun: 'Chytrość' };
+const dayNum = s => Math.round(new Date(s + 'T12:00:00').getTime() / 864e5);
+
+export function careTick() {
+  const t = today();
+  let c = S.fox.care;
+  if (!c) c = S.fox.care = { joy: CARE.start, wit: CARE.start, cun: CARE.start, last: t, gained: { day: t, joy: 0, wit: 0, cun: 0 } };
+  const days = dayNum(t) - dayNum(c.last);
+  if (days > 0) {
+    for (const k of Object.keys(TRAITS)) c[k] = Math.max(0, c[k] - CARE.decay * days);
+    c.last = t;
+  }
+  if (c.gained.day !== t) c.gained = { day: t, joy: 0, wit: 0, cun: 0 };
+  save();
+  return c;
+}
+export const careLeft = k => CARE.cap - (careTick().gained[k] || 0);
+export function careGive(k, amount = CARE.gain) {
+  const c = careTick();
+  const add = Math.max(0, Math.min(amount, CARE.cap - c.gained[k], 100 - c[k]));
+  c[k] += add; c.gained[k] += add;
+  save();
+  return add;
+}
+export const careMin = () => { const c = careTick(); return Math.min(c.joy, c.wit, c.cun); };

@@ -1,13 +1,16 @@
 // Lisia Matma: Cyber Arena — router i ekrany.
 import { REGIONS, MONSTERS, DEX_ORDER, findLesson } from './content/world.js';
 import { monsterSVG, silhouetteSVG, foxSVG } from './art.js';
-import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff, foxName, foxLook, rewardOffer, claimReward, equip } from './state.js';
+import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff, foxName, foxLook, rewardOffer, claimReward, equip, careTick, CARE, TRAITS, giveBadge } from './state.js';
 import { ITEMS, SLOTS, GROWTH, growthOf } from './content/items.js';
 import { battle } from './battle.js';
 import { training } from './train.js';
 import { quiz } from './quiz.js';
 import { sfx } from './sound.js';
 import { reportHTML } from './report.js';
+import { sceneSVG } from './scenes.js';
+import { PROLOG_1, PROLOG_2, PROLOG_3, PROLOG_SHORT, ENDING } from './content/story.js';
+import { fmt } from './visuals.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
 
 const view = $('#view');
@@ -64,28 +67,109 @@ function bindDiff(rerender) {
 const rundy = n => `${n} ${n >= 2 && n <= 4 ? 'rundy' : 'rund'}`;
 
 // ---------- ekrany ----------
+// ---- Fabuła: odtwarzacz scen ----
+const fill = t => t.replaceAll('{fox}', esc(foxName())).replaceAll('{nick}', esc(S.nick || 'Łowca'));
+function play(panels, { form, done, look }) {
+  let k = 0;
+  const draw = () => {
+    const p = panels[k], last = k === panels.length - 1;
+    const lk = look ? look() : { stage: 0, eq: {} };
+    view.innerHTML = `<div class="storyv">
+      ${sceneSVG(p.scene, lk)}
+      <div class="bubble narr">${fmt(fill(p.text))}</div>
+      ${last && form ? form.html : ''}
+      <div class="dots" style="margin:14px 0">${panels.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
+      ${last && form ? '' : `<div class="row" style="flex-wrap:nowrap">${k > 0 ? '<button class="btn alt" id="sp" aria-label="Wstecz">←</button>' : ''}<button class="btn wide" id="sn">${last ? 'Dalej' : 'Dalej'}</button></div>`}
+    </div>`;
+    if (k > 0 && $('#sp')) $('#sp').onclick = () => { k--; draw(); };
+    if ($('#sn')) $('#sn').onclick = () => { sfx.tap(); if (last) done(); else { k++; draw(); } };
+    if (last && form) $('#pf').onsubmit = e => { e.preventDefault(); form.submit(); done(); };
+  };
+  draw();
+}
+
+// Nowa gra: prolog z imieniem gracza i lisa
 function welcome() {
   view.innerHTML = `<div class="welcome">
     <div class="hero">
       <div class="mons">${monsterSVG(MONSTERS.lewoskret)}${monsterSVG(MONSTERS.nawiasaurus)}${monsterSVG(MONSTERS.nawiasor)}</div>
-      <h1>Cyber <b>Arena</b></h1>
-      <p>Matematyka, która walczy. Pokonuj potwory, zbieraj je do Dexu i zdobywaj kolejne krainy.</p>
+      <h1>Lisia <b>Matma</b></h1>
+      <p>Cyber-matematyczna apokalipsa. Tylko Ty umiesz jeszcze liczyć.</p>
     </div>
-    <div class="bit">${foxSVG(64, 'wow', { stage: 0 })}<div class="bubble">Cześć! Jestem Twoim <b>cyber-lisem</b> i partnerem w walkach. Będę rósł razem z Tobą. Nadaj mi imię!</div></div>
-    <form id="f" class="stack">
-      <label for="fox" class="mute">Imię lisa</label>
-      <input id="fox" maxlength="16" autocomplete="off" placeholder="np. Rudi, Pixel, Iskra" required>
-      <label for="nick" class="mute">Twój nick (zostaje tylko na tym urządzeniu)</label>
-      <input id="nick" maxlength="20" autocomplete="off" placeholder="np. NeonŁowca">
-      <button class="btn wide">Wchodzę do gry</button>
-    </form></div>`;
-  $('#f').onsubmit = e => {
-    e.preventDefault();
-    S.fox.name = $('#fox').value.trim() || 'Lis';
-    S.nick = $('#nick').value.trim() || 'Łowca';
-    save();
-    location.hash = 'mapa';
+    <button class="btn wide" id="go">Zacznij przygodę</button></div>`;
+  $('#go').onclick = () => {
+    sfx.tap();
+    play(PROLOG_1, {
+      form: { html: `<form id="pf" class="stack"><label for="nick" class="mute">Jak masz na imię? (zostaje tylko na tym urządzeniu)</label>
+        <input id="nick" maxlength="20" autocomplete="off" placeholder="Twoje imię lub nick" required><button class="btn wide">Dalej</button></form>`,
+        submit: () => { S.nick = $('#nick').value.trim() || 'Łowca'; save(); } },
+      done: () => play(PROLOG_2, {
+        form: { html: `<form id="pf" class="stack"><label for="fox" class="mute">Imię lisa</label>
+          <input id="fox" maxlength="16" autocomplete="off" placeholder="np. Rudi, Pixel, Iskra" required><button class="btn wide">Nadaj imię</button></form>`,
+          submit: () => { S.fox.name = $('#fox').value.trim() || 'Lis'; save(); } },
+        done: () => play(PROLOG_3, { look: foxLook, done: () => { S.story.intro = true; save(); location.hash = 'mapa'; route(); } }),
+      }),
+    });
   };
+}
+// Obecni gracze: skrócony prolog
+function shortProlog() {
+  play(PROLOG_SHORT, { look: foxLook, done: () => { S.story.intro = true; save(); route(); } });
+}
+
+// ---- Kapsuła czasu: misja główna i zakończenie ----
+function missionState() {
+  const regs = REGIONS.map(r => {
+    const fin = r.lessons?.find(l => l.final);
+    return { r, soon: !r.lessons, done: !!fin && stage(fin.id, 'boss').wins > 0 };
+  });
+  const c = careTick();
+  const traitsOk = Object.keys(TRAITS).every(k => c[k] >= CARE.goal);
+  const regionsOk = regs.every(x => x.done);
+  return { regs, c, traitsOk, regionsOk, ready: traitsOk && regionsOk };
+}
+function traitsHTML(c) {
+  const col = { joy: 'var(--amber)', wit: 'var(--cyan)', cun: 'var(--pink)' };
+  return `<div class="traits">${Object.entries(TRAITS).map(([k, nm]) => `<div class="trait"><span>${nm}</span>
+    <div class="bar"><i style="width:${c[k]}%;background:${col[k]}"></i></div><b>${Math.round(c[k])}%</b>
+    <small>dziś +${c.gained[k]}/${CARE.cap} · cel ${CARE.goal}% · spada o ${CARE.decay}% dziennie bez ćwiczeń</small></div>`).join('')}</div>`;
+}
+function capsuleCard() {
+  const m = missionState();
+  if (S.story.ending) return `<a class="card capsule" href="#kapsula"><div class="row"><b>Wspomnienia z przygody</b><span class="mute">świat odbudowany</span></div>
+    <span class="mute" style="font-size:14px">Wracasz do wspomnień z roku 2089. Każda walka to powtórka przygody z ${esc(foxName())}.</span></a>`;
+  const done = m.regs.filter(x => x.done).length;
+  const low = Math.round(Math.min(m.c.joy, m.c.wit, m.c.cun));
+  return `<a class="card capsule" href="#kapsula"><div class="row"><b>Misja: odbudowa świata</b><span class="mute">${done}/${m.regs.length} krain</span></div>
+    <span class="mute" style="font-size:14px">${esc(foxName())}: najsłabsza cecha ${low}% (cel ${CARE.goal}%). ${m.ready ? '<b style="color:var(--lime)">Chronometr gotowy!</b>' : 'Stuknij, aby zobaczyć chronometr.'}</span></a>`;
+}
+function capsule() {
+  const m = missionState();
+  view.innerHTML = `<a class="back" href="#mapa">← Mapa</a>
+    <div class="lhead"><h1>Chronometr</h1><span class="mute">Powrót do roku 2026 wymaga dwóch rzeczy.</span></div>
+    ${sceneSVG('capsule', foxLook())}
+    <h2 class="sec">1. Odbudowane krainy</h2>
+    <div>${m.regs.map(x => `<div class="chk ${x.done ? 'ok' : ''} ${x.soon ? 'soon' : ''}"><i></i><span><b>${x.r.name}</b><br><span class="mute" style="font-size:13px">${x.done ? 'Strażnik pokonany' : x.soon ? 'kraina jeszcze w budowie' : 'pokonaj Strażnika krainy'}</span></span></div>`).join('')}</div>
+    <h2 class="sec">2. Silny ${esc(foxName())}</h2>
+    ${traitsHTML(m.c)}
+    <p class="mute" style="font-size:14px">Każda <b>powtórka</b> wygranej walki daje prezent dla lisa. Najlepiej ćwiczyć codziennie po kilkanaście minut: każda cecha rośnie najwyżej o ${CARE.cap}% dziennie.</p>
+    ${S.story.ending
+      ? `<button class="btn wide" id="replay">Obejrzyj zakończenie jeszcze raz</button>`
+      : m.ready ? `<button class="btn wide" id="home">Wracam do roku 2026!</button>`
+      : `${bitSay(m.regionsOk ? 'Krainy odbudowane! Teraz muszę jeszcze nabrać sił. Powtarzaj walki codziennie.' : 'Najpierw odbudujmy wszystkie krainy. A po drodze nie zapominaj o mnie!')}`}`;
+  const end = () => play(ENDING, { look: foxLook, done: () => { S.story.ending = true; giveBadge('powrot'); save(); finale(); } });
+  if ($('#home')) $('#home').onclick = end;
+  if ($('#replay')) $('#replay').onclick = end;
+}
+function finale() {
+  const wins = Object.values(S.dex).reduce((s, d) => s + d.wins, 0);
+  view.innerHTML = `<div class="result"><h1>Koniec przygody</h1>
+    ${sceneSVG('room', foxLook())}
+    <p>Świat roku 2089 został odbudowany, a Ty jesteś z powrotem w domu. Brawo, <b>${esc(S.nick)}</b>!</p>
+    <div class="stats"><div><b>${S.xp}</b><span>XP</span></div><div><b>${wins}</b><span>wygranych walk</span></div><div><b>${Object.keys(S.dex).length}</b><span>potworów w Dexie</span></div></div>
+    ${bitSay(`Możesz wracać do <b>wspomnień z przygody</b> kiedy chcesz: wszystkie krainy, walki i treningi zostają otwarte. Ja też tu będę!`, 'good', 'wow')}
+    <a class="btn wide" href="#mapa">Wróć do wspomnień z przygody</a></div>`;
+  hud();
 }
 
 // Gracze sprzed aktualizacji: nadanie imienia lisowi
@@ -186,7 +270,7 @@ function skyline(color) { return SKYLINE.replaceAll('#ff3df2', color); }
 function map() {
   const r = curRegion();
   if (!S.seen[r.id] && r.story) return story(r);
-  view.innerHTML = `
+  view.innerHTML = `${capsuleCard()}
     <div class="regtabs scroll">${REGIONS.map(x => {
       const open = regionUnlocked(x);
       return `<button class="rtab ${x === r ? 'on' : ''} ${open ? '' : 'lock'}" data-r="${x.id}" style="--rc:${x.color}">${x.name}</button>`;
@@ -275,6 +359,7 @@ function foxCard(lvl) {
     <div class="foxbig">${foxSVG(220, 'wow', foxLook())}</div>
     <h2>${esc(foxName())}</h2>
     <div class="mute">${GROWTH[g].name}${nx ? ` · urośnie na poziomie ${nx.from}` : ' · pełna moc!'}</div>
+    ${traitsHTML(careTick())}
     ${S.fox.pending > 0 ? `<a class="btn cyan wide" href="#nagroda" style="margin-top:10px">Odbierz nagrodę za awans (${S.fox.pending})</a>` : ''}
     <h3 style="margin:16px 0 6px">Garderoba <span class="mute" style="font-size:14px">${owned.length}/${Object.keys(ITEMS).length}</span></h3>
     ${owned.length ? Object.entries(SLOTS).map(([slot, nm]) => {
@@ -339,8 +424,11 @@ function route() {
   const [p, a, b] = h.split('-');
   view.classList.remove('flash');
   $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.t === (p === 'raport' ? 'dex' : p) || (!['dex', 'raport', 'profil', 'nagroda'].includes(p) && x.dataset.t === 'mapa')));
+  careTick();
   if (!S.nick && p !== 'profil') welcome();
   else if (!S.fox.name) nameFox();
+  else if (!S.story.intro) shortProlog();
+  else if (p === 'kapsula') capsule();
   else if (p === 'nagroda') reward();
   else if (p === 'historia') { const r = REGIONS.find(x => x.id === a); if (r?.story && regionUnlocked(r)) story(r); else map(); }
   else if (p === 'lekcja') lessonScreen(a);

@@ -7,5 +7,6 @@
 - Zapis w `localStorage` pod kluczem `lisiamatma.save.v1` — zmiany muszą być wstecznie zgodne.
 - Routing przez proste hashe: `#mapa`, `#lekcja-ID`, `#trening-ID`, `#walka-ID-ETAP`, `#dex`, `#profil`.
 - Nowe generatory zadań dopisuj w `js/engine/tasks.js` / `tasks2.js` / `tasks3.js` (rejestry łączy `js/engine/registry.js`); walka typu quiz podpina się przez `mode: 'quiz', gen: '...'` w `world.js`. Treningi: `js/content/training.js`, `training2.js`, `training3.js`. Krainy mają `story`, `life`, `level`; lekcje `lvl` i `life`; ostatnia lekcja krainy `final: true` (Strażnik odblokowuje następną krainę).
+- Fabuła: `js/content/story.js` (prolog, zakończenie, przedmioty opieki), ilustracje `js/scenes.js`. Opieka nad lisem: `careTick/careGive` w `state.js` (stałe w `CARE`). Zakończenie wymaga wszystkich krain (także nowych) — dodanie krainy automatycznie przesuwa finał.
 - Statystyki walk (`S.stats`) i oceny trudności zasilają Raport w Dexie (`js/report.js`).
 - Przed commitem: `node tests/expr.test.mjs`, `node tests/tasks.test.mjs` i sprawdzenie w przeglądarce na szerokości telefonu.

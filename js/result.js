@@ -1,9 +1,30 @@
 // Wspólny ekran końca walki (wygrana / przegrana) dla wszystkich typów walk.
 import { MONSTERS, REGIONS } from './content/world.js';
 import { monsterSVG } from './art.js';
-import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName, recordAttempt, rateStage } from './state.js';
+import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName, recordAttempt, rateStage, careTick, careGive, CARE, TRAITS } from './state.js';
+import { CARE_ITEMS } from './content/story.js';
 import { sfx } from './sound.js';
 import { $, $$, bitSay, starsHTML } from './ui.js';
+
+// Nagroda dla lisa za powtórkę: 3 przedmioty, po jednym na cechę
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+function careHTML() {
+  const c = careTick();
+  const left = Object.keys(TRAITS).filter(k => c.gained[k] < CARE.cap);
+  if (!left.length) return `<div class="card care"><b>${foxName()} ma już dziś dość atrakcji.</b> <span class="mute">Limit opieki na dziś wyczerpany. Wróć jutro!</span></div>`;
+  return `<div class="card care" id="care"><b>Powtórka = prezent dla ${foxName()}!</b><span class="mute">Wybierz jeden. Każdy podnosi inną cechę.</span>
+    <div class="cbtns">${Object.entries(TRAITS).map(([k, nm]) => {
+      const full = c.gained[k] >= CARE.cap;
+      return `<button data-k="${k}" ${full ? 'disabled' : ''}><b>${pickOne(CARE_ITEMS[k])}</b><span>${nm} ${Math.round(c[k])}% ${full ? '· limit na dziś' : `+${Math.min(CARE.gain, CARE.cap - c.gained[k])}`}</span></button>`;
+    }).join('')}</div></div>`;
+}
+function bindCare() {
+  $$('#care button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, add = careGive(k);
+    sfx.level();
+    $('#care').innerHTML = `<b>${foxName()} jest zachwycony!</b> <span class="mute">${TRAITS[k]} +${add}% (teraz ${Math.round(S.fox.care[k])}%).</span>`;
+  });
+}
 
 // Ocena trudności 1–5 po walce
 const RATE = ['bardzo łatwe', 'łatwe', 'w sam raz', 'trudne', 'bardzo trudne'];
@@ -25,6 +46,7 @@ export function winScreen(view, r) {
   sfx.win();
   const stars = r.mistakes === 0 ? 3 : r.mistakes === 1 ? 2 : 1;
   const firstCatch = !S.dex[stage.monster];
+  const repeat = (S.stages[`${lesson.id}/${stage.id}`]?.wins || 0) > 0;
   let xp = r.xp + stars * 10;
   if (stage.boss) xp = Math.round(xp * 1.5);
   xp = Math.round(xp * diff().xp);
@@ -43,6 +65,7 @@ export function winScreen(view, r) {
     <h1>${stage.boss ? 'BOSS POKONANY!' : 'Wygrana!'}</h1>
     <div class="mon">${monsterSVG(m, { evolved: evoNow || r.evolvedBefore })}</div>
     <div class="big">${starsHTML(stars)}</div>
+    ${repeat ? careHTML() : ''}
     ${firstCatch ? `<div class="newbadge"><b>${m.name}</b> trafia do Twojego Dexu!</div>` : ''}
     ${evoNow ? `<div class="newbadge">Ewolucja! <b>${m.name}</b> zmienia się w <b>${m.evo}</b>!</div>` : ''}
     ${lvlUp ? `<div class="newbadge">Awans! Poziom <b>${lvl}</b> · ${rankOf(lvl)}</div>` : ''}
@@ -62,6 +85,7 @@ export function winScreen(view, r) {
     </div></div>`;
   $('#again').onclick = r.retry;
   bindRate(lesson.id, stage.id);
+  bindCare();
   r.onDone?.();
 }
 
