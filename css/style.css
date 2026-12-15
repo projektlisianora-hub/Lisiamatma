@@ -432,3 +432,9 @@ sup{font-size:.6em;line-height:0}
 .ttab{width:100%;border-collapse:collapse;text-align:center;font-family:var(--f-title);font-size:20px}
 .ttab th{color:var(--cyan);padding:6px}
 .ttab td{border-top:1px solid var(--line);padding:8px 4px}
+.machine .err{color:var(--red);background:#3a0f1f;border:2px solid var(--red);border-radius:10px;padding:6px 10px;animation:shake .4s}
+.nlrow{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:10px}
+.nl{min-width:30px;text-align:center;border-radius:8px;padding:4px 0;font-family:var(--f-title);font-weight:700;font-size:14px}
+.nl.ok{background:#0f3a2a;color:var(--lime)}
+.nl.no{background:#3a0f1f;color:var(--red);text-decoration:line-through}
+.nl.cur{outline:2px solid var(--ink)}

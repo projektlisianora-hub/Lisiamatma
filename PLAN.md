@@ -35,6 +35,10 @@
 - Kraina 6 **Obserwatorium Kątów**: trygonometria w trójkącie, kąty 30/45/60°, tożsamości, koło jednostkowe i ćwiartki, radiany, wykresy sin/cos, tangens i cotangens, arcusy + Strażnik Astronom.
 - Stały kod kolorów pojęć: wykres cyan, miejsca zerowe lime, wierzchołek pink, przecięcie z OY amber, asymptoty red.
 
+## Aktualizacja 15.12.2026 (7)
+- Poprawka 11: dziedzina (maszyna z błędem dla zakazanych x, trzy zakazy krok po kroku, dziedzina z wykresu jako cień na osi x, zadania z wykresu).
+- Poprawka 12: wierzchołek paraboli (symetria i środek między miejscami zerowymi, wzór p = −b/2a, q na dwa sposoby z wyborem przykładów, suwaki a/b/c, walka krok po kroku a → b → p → q).
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

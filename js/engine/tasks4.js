@@ -89,9 +89,47 @@ function isFunctionQ() {
 function domainQ() {
   const p = rnd(-6, 6) || 2, t = pick([0, 0, 1]);
   if (t === 0) return one(big(`f(x) = 1 / (x ${p > 0 ? '−' : '+'} ${Math.abs(p)})`), choice('Jaka jest dziedzina?', `x ≠ ${signed(p)}`, [`x ≠ ${signed(-p)}`, `x > ${signed(p)}`, 'wszystkie liczby rzeczywiste'],
-    `Nie wolno dzielić przez zero. Mianownik x ${p > 0 ? '−' : '+'} ${Math.abs(p)} = 0 dla x = ${signed(p)}, więc dziedzina to ℝ bez <b>${signed(p)}</b>.`));
+    `<b>Zakaz 1: nie dziel przez zero.</b> Mianownik x ${p > 0 ? '−' : '+'} ${Math.abs(p)} = 0 dla x = ${signed(p)}, więc wyrzucasz tylko tę liczbę: <b>x ≠ ${signed(p)}</b>.`));
   return one(big(`f(x) = √(x ${p > 0 ? '−' : '+'} ${Math.abs(p)})`), choice('Jaka jest dziedzina?', `x ≥ ${signed(p)}`, [`x > ${signed(p)}`, `x ≥ ${signed(-p)}`, `x ≠ ${signed(p)}`],
-    `Pod pierwiastkiem nie może być liczba ujemna: x ${p > 0 ? '−' : '+'} ${Math.abs(p)} ≥ 0, czyli <b>x ≥ ${signed(p)}</b>.`));
+    `<b>Zakaz 2: pod pierwiastkiem ≥ 0.</b> x ${p > 0 ? '−' : '+'} ${Math.abs(p)} ≥ 0, czyli <b>x ≥ ${signed(p)}</b> (zero jest dozwolone, więc ≥, a nie >).`));
+}
+function domainGraphQ() {
+  const t = pick([0, 1, 2]);
+  if (t === 0) {
+    const a = rnd(-4, -1), b = rnd(1, 4), ol = Math.random() < 0.4, or = Math.random() < 0.4;
+    const f = x => 0.6 * x + 1;
+    const ans = `${ol ? '(' : '['}${signed(a)}, ${signed(b)}${or ? ')' : ']'}`;
+    const all = [`[${signed(a)}, ${signed(b)}]`, `(${signed(a)}, ${signed(b)})`, `[${signed(a)}, ${signed(b)})`, `(${signed(a)}, ${signed(b)}]`];
+    return one(plot({ x: [-5, 5], y: [-4, 5], fns: [{ f, from: a, to: b }], pts: [{ x: a, y: f(a), color: C.graph, hollow: ol, r: 5 }, { x: b, y: f(b), color: C.graph, hollow: or, r: 5 }] }),
+      choice('Odczytaj dziedzinę z wykresu.', ans, all.filter(x => x !== ans),
+        `Cień wykresu na osi x: od ${signed(a)} do ${signed(b)}. Pełna kropka → nawias kwadratowy, pusta → okrągły: <b>${ans}</b>.`));
+  }
+  if (t === 1) {
+    const a = rnd(-4, 2);
+    return one(plot({ x: [-5, 6], y: [-2, 5], fns: [{ f: x => Math.sqrt(x - a), from: a }], pts: [{ x: a, y: 0, color: C.graph, r: 5 }] }),
+      choice('Odczytaj dziedzinę z wykresu.', `[${signed(a)}, +∞)`, [`(${signed(a)}, +∞)`, `(−∞, ${signed(a)}]`, `[0, +∞)`],
+        `Wykres zaczyna się w x = ${signed(a)} (pełna kropka) i biegnie w prawo bez końca: <b>[${signed(a)}, +∞)</b>.`));
+  }
+  const p = rnd(-3, 3);
+  return one(plot({ x: [-5, 5], y: [-4, 5], fns: [{ f: x => 1 / (x - p) + 1 }], vlines: [{ x: p }] }),
+    choice('Odczytaj dziedzinę z wykresu.', `ℝ ∖ {${signed(p)}}`, [`(${signed(p)}, +∞)`, 'ℝ', `ℝ ∖ {1}`],
+      `Wykres istnieje wszędzie oprócz x = ${signed(p)} (tam jest asymptota): <b>ℝ ∖ {${signed(p)}}</b>.`));
+}
+export function vertexTask(scale = 1) {
+  const a = scale < 1 ? 1 : pick([1, -1, 2, -2]), p = rnd(-3, 3), q = rnd(-4, 4);
+  const b = -2 * a * p, c = a * p * p + q;
+  const par = v => (v < 0 ? `(${signed(v)})` : String(v));
+  return {
+    steps: [
+      keypad('Krok 1: ile wynosi <b>a</b>?', signed(a), `a to liczba przy x²: <b>${signed(a)}</b>${Math.abs(a) === 1 ? ' (sam x² lub −x² oznacza 1 lub −1)' : ''}.`, true),
+      keypad('Krok 2: ile wynosi <b>b</b>?', signed(b), `b to liczba przy x (ze znakiem!): <b>${signed(b)}</b>${b === 0 ? ' (nie ma wyrazu z x, więc b = 0)' : ''}.`, true),
+      keypad('Krok 3: p = −b / 2a = ?', signed(p), `p = −(${signed(b)}) / (2 · ${par(a)}) = ${signed(-b)} / ${signed(2 * a)} = <b>${signed(p)}</b>.`, true),
+      keypad(`Krok 4: q = f(${signed(p)}) = ?`, signed(q), `Wstaw ${signed(p)} w miejsce każdego x: ${a}·${par(p)}² ${b >= 0 ? '+' : '−'} ${Math.abs(b)}·${par(p)} ${c >= 0 ? '+' : '−'} ${Math.abs(c)} = <b>${signed(q)}</b>.`, true),
+    ],
+    visual: k => `<div class="bigq">f(x) = ${sq(a, b, c)}</div>
+      <div class="dstat">a = ${k >= 1 ? signed(a) : '?'} · b = ${k >= 2 ? signed(b) : '?'} · <b style="color:var(--pink)">p = ${k >= 3 ? signed(p) : '?'} · q = ${k >= 4 ? signed(q) : '?'}</b></div>
+      ${k >= 4 ? plot({ x: [-6, 6], y: [Math.min(-5, q - 2), Math.max(5, q + 2)], fns: [{ f: x => a * x * x + b * x + c }], pts: [{ x: p, y: q, color: C.vertex, label: `W(${signed(p)}, ${signed(q)})`, glow: true }] }) : ''}`,
+  };
 }
 function formulaValueQ() {
   const a = rnd(-3, 3) || 1, b = rnd(-5, 5), x = rnd(-4, 4);
@@ -233,18 +271,18 @@ export const GEN4 = {
   'fun.slownik1': mix(termPicQ, termPicQ, argValQ),
   'fun.slownik2': mix(termDefQ, termPicQ, monoQ),
   'fun.poj1': mix(readValueQ, readZeroQ, isFunctionQ),
-  'fun.poj2': mix(domainQ, formulaValueQ, readValueQ),
+  'fun.poj2': mix(domainQ, domainQ, domainGraphQ, domainGraphQ, formulaValueQ),
   'fun.lin1': mix(linCoefQ, linCoefQ, linZeroQ),
   'fun.lin2': mix(linGraphQ, linGraphQ, linZeroQ),
   'fun.kw1': vertexQ,
-  'fun.kw2': mix(vertexQ, canonQ),
+  'fun.kw2': mix(vertexTask, vertexTask, canonQ),
   'fun.delta1': s => deltaTask(Math.min(s, 0.6)),
   'fun.delta2': mix(deltaTask, deltaTask, deltaSignQ),
   'fun.nier1': quadIneqQ,
   'fun.nier2': mix(quadIneqQ, deltaSignQ),
   'fun.wym1': rationalQ,
-  'fun.wym2': mix(rationalQ, domainQ),
+  'fun.wym2': mix(rationalQ, domainQ, domainGraphQ),
   'fun.exp1': expLogQ,
   'fun.exp2': expLogQ,
-  'fun.boss': mix(termPicQ, readValueQ, domainQ, linGraphQ, linZeroQ, vertexQ, deltaTask, quadIneqQ, rationalQ, expLogQ),
+  'fun.boss': mix(termPicQ, readValueQ, domainQ, domainGraphQ, linGraphQ, linZeroQ, vertexTask, deltaTask, quadIneqQ, rationalQ, expLogQ),
 };

@@ -85,11 +85,39 @@ export const TRAININGS4 = {
         `Odczytaj wysokość: <b>f(−2) = 3</b>.${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f }], pts: [{ x: -2, y: 3, color: C.yint, label: '(−2, 3)' }] })}`,
         `A miejsce zerowe? Wykres przecina oś x w <b>4</b>, więc f(4) = 0.${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f }], pts: [{ x: 4, y: 0, color: C.zero, label: 'x = 4', dy: 18 }] })}`,
       ]); } },
-    { html: `<h2>Dziedzina ze wzoru</h2><div class="stack">
-        ${rule('÷0', `Nie wolno dzielić przez zero: ${fmt('f(x) = 1 / (x − 3)')} → x ≠ 3`)}
-        ${rule('√', 'Pod pierwiastkiem nie może być liczba ujemna: f(x) = √(x + 2) → x ≥ −2')}
-        ${rule('log', 'Logarytm tylko z liczb dodatnich: log(x − 1) → x > 1')}</div>
-        ${bitSay('To właśnie dzielenie przez zero zepsuło Wielki Algorytm. Dziedzina chroni przed takimi błędami!')}` },
+    { html: `<h2>Dziedzina: dozwolone wejścia</h2>
+        ${bitSay('Dziedzina to <b>lista liczb, które wolno wrzucić</b> do funkcji. Jak automat, który przyjmuje tylko monety: wrzucisz guzik, to się zatnie. Wybierz x i sprawdź maszynę f(x) = 6 / (x − 2).')}
+        <div class="card">${slider('dx', 'x', -4, 6, 1, 0)}<div id="dm"></div></div>`,
+      init(el) { bindSliders(el, ['dx'], v => {
+        const x = v.dx, bad = x === 2;
+        let line = '';
+        for (let t = -4; t <= 6; t++) line += `<span class="nl ${t === 2 ? 'no' : 'ok'} ${t === x ? 'cur' : ''}">${signed(t)}</span>`;
+        $('#dm', el).innerHTML = `<div class="machine"><span class="in">x = ${signed(x)}</span><span class="box">6 / (x − 2)</span>${bad ? '<span class="err">BŁĄD: dzielenie przez zero!</span>' : `<span class="out">y = ${fmtN(6 / (x - 2))}</span>`}</div>
+          <div class="nlrow">${line}</div><p class="mute" style="text-align:center;margin:4px 0 0">Zielone: wolno wstawić. <b style="color:var(--red)">Czerwone: zakazane</b>. Dziedzina: wszystkie liczby oprócz 2, czyli ℝ ∖ {2}.</p>`;
+      }); } },
+    { html: `<h2>Zakaz 1: nie dziel przez zero</h2><p class="mute">Gdy x jest w <b>mianowniku</b>, wyrzucasz liczby, dla których mianownik = 0.</p>${stepBox('dz1')}`,
+      init(el) { steps(el, 'dz1', [bq('f(x) = 3 / (x + 1)'), 'Mianownik nie może być zerem:' + bq('x + 1 ≠ 0'), bq('x ≠ −1'),
+        '<b>Dziedzina: ℝ ∖ {−1}</b> (wszystko oprócz −1). Na wykresie w tym miejscu jest przerwa i asymptota:' + plot({ x: [-6, 5], y: [-5, 5], fns: [{ f: x => 3 / (x + 1) }], vlines: [{ x: -1 }] })]); } },
+    { html: `<h2>Zakaz 2: pod pierwiastkiem nie może być minus</h2><p class="mute">Pierwiastek z liczby ujemnej nie istnieje (w liczbach rzeczywistych). Wyrażenie pod √ musi być ≥ 0.</p>${stepBox('dz2')}`,
+      init(el) { steps(el, 'dz2', [bq('f(x) = √(x − 2)'), 'Pod pierwiastkiem ≥ 0:' + bq('x − 2 ≥ 0'), bq('x ≥ 2'),
+        '<b>Dziedzina: [2, +∞)</b>. Wykres zaczyna się dokładnie w x = 2:' + plot({ x: [-2, 8], y: [-2, 4], fns: [{ f: x => Math.sqrt(x - 2), from: 2 }], xbar: { from: 2, to: 8 } })]); } },
+    { html: `<h2>Zakaz 3: logarytm tylko z liczb dodatnich</h2><p class="mute">To, co logarytmujesz, musi być <b>&gt; 0</b> (zero też odpada).</p>${stepBox('dz3')}`,
+      init(el) { steps(el, 'dz3', [bq('f(x) = log₂(x + 1)'), 'Liczba logarytmowana > 0:' + bq('x + 1 > 0'), bq('x > −1'),
+        '<b>Dziedzina: (−1, +∞)</b>. Nawias okrągły, bo −1 nie należy:' + plot({ x: [-3, 7], y: [-3, 4], fns: [{ f: x => Math.log2(x + 1), from: -0.97 }], vlines: [{ x: -1 }], xbar: { from: -1, to: 7, openL: true } })]); } },
+    { html: `<h2>Dziedzina z wykresu: cień na oś x</h2><p class="mute">Wyobraź sobie, że świecisz latarką z góry. <b>Cień wykresu</b> na osi x to dziedzina.</p>
+        <div class="card"><div id="sh"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="shb">Zaświeć latarkę</button></div></div>
+        ${bitSay('Pełna kropka na końcu: koniec należy (nawias kwadratowy). Pusta kropka: nie należy (nawias okrągły).')}`,
+      init(el) {
+        let on = false;
+        const f = x => (x < 1 ? 0.8 * x + 2 : -x + 3.8);
+        const draw = () => { $('#sh', el).innerHTML = plot({ x: [-5, 6], y: [-3, 5], fns: [{ f, from: -3, to: 4 }], pts: [{ x: -3, y: f(-3), color: C.graph, r: 5 }, { x: 4, y: f(4), color: C.graph, r: 5 }], ...(on ? { xbar: { from: -3, to: 4 } } : {}) }) + (on ? bq('D = [−3, 4]', 22) : ''); $('#shb', el).textContent = on ? 'Zgaś' : 'Zaświeć latarkę'; };
+        $('#shb', el).onclick = () => { sfx.tap(); on = !on; draw(); };
+        draw();
+      } },
+    { html: `<h2>Ściąga: dziedzina</h2><div class="stack">
+        ${rule('÷', 'Mianownik ≠ 0 → wyrzuć liczby zerujące mianownik.')}${rule('√', 'Pod pierwiastkiem ≥ 0.')}${rule('log', 'Pod logarytmem > 0.')}
+        ${rule('ℝ', 'Brak ułamków z x w mianowniku, pierwiastków i logarytmów? Dziedzina to <b>wszystkie liczby rzeczywiste</b>.')}
+        ${rule('◐', 'Z wykresu: cień wykresu na oś x.')}</div>` },
   ],
   liniowa: [
     { html: `${terms(['wykres', 'przecięcie z osią y', 'miejsce zerowe'])}
@@ -119,8 +147,49 @@ export const TRAININGS4 = {
           ${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f: x => a * (x - p) ** 2 + q }], pts: [{ x: p, y: q, color: C.vertex, label: `W(${signed(p)}, ${signed(q)})` }] })}
           <p class="mute" style="text-align:center;margin:0">${a > 0 ? 'a > 0: ramiona <b>w górę</b>' : a < 0 ? 'a < 0: ramiona <b>w dół</b>' : 'a = 0: to już nie parabola, tylko prosta!'}</p>`;
       }); } },
-    { html: `<h2>Wierzchołek z postaci ogólnej</h2><p class="mute">Gdy masz f(x) = ax² + bx + c:</p>${stepBox('vw')}`,
-      init(el) { steps(el, 'vw', [bq('f(x) = x^2 − 4x + 1'), `a = 1, b = −4, c = 1`, bq('p = −b / 2a = 4 / 2 = 2'), bq('q = f(2) = 4 − 8 + 1 = −3') + plot({ x: [-2, 6], y: [-4, 5], fns: [{ f: x => x * x - 4 * x + 1 }], pts: [{ x: 2, y: -3, color: C.vertex, label: 'W(2, −3)' }] })]); } },
+    { html: `<h2>Wierzchołek leży pośrodku</h2><p class="mute">Parabola jest <b>symetryczna</b>, jak odbicie w lustrze. Wierzchołek stoi na osi symetrii, dokładnie w połowie między miejscami zerowymi.</p>${stepBox('sy')}`,
+      init(el) { const f = x => x * x - 2 * x - 3; steps(el, 'sy', [
+        bq('f(x) = x^2 − 2x − 3') + plot({ x: [-3, 5], y: [-5, 6], fns: [{ f }] }),
+        'Miejsca zerowe: −1 i 3.' + plot({ x: [-3, 5], y: [-5, 6], fns: [{ f }], pts: [{ x: -1, y: 0, color: C.zero, label: '−1', dy: 18 }, { x: 3, y: 0, color: C.zero, label: '3', dy: 18 }] }),
+        'Punkty na tej samej wysokości leżą w lustrzanym odbiciu. Oś symetrii (przerywana) przechodzi przez środek:' + plot({ x: [-3, 5], y: [-5, 6], fns: [{ f }], vlines: [{ x: 1, color: C.vertex }], pts: [{ x: -1, y: 0, color: C.zero }, { x: 3, y: 0, color: C.zero }, { x: 0, y: -3, color: C.yint, r: 5 }, { x: 2, y: -3, color: C.yint, r: 5 }] }),
+        'Środek między −1 i 3:' + bq('p = (−1 + 3) / 2 = 1') + 'To pierwsza współrzędna wierzchołka.',
+        'Druga współrzędna to wysokość w tym miejscu:' + bq('q = f(1) = 1 − 2 − 3 = −4') + plot({ x: [-3, 5], y: [-5, 6], fns: [{ f }], vlines: [{ x: 1, color: C.vertex }], pts: [{ x: 1, y: -4, color: C.vertex, label: 'W(1, −4)', glow: true }] }),
+      ]); } },
+    { html: `<h2>Wzór na p (działa zawsze)</h2><div class="card stack">${bq('p = −b / 2a', 32)}<p class="mute" style="margin:0;text-align:center">To ten sam środek między miejscami zerowymi, zapisany samymi współczynnikami. Działa nawet wtedy, gdy parabola nie ma miejsc zerowych.</p></div>
+        <div class="stack">${rule('1', 'Wypisz a i b <b>ze znakami</b>.')}${rule('2', 'Zmień znak b i podziel przez 2a.')}</div>
+        ${bitSay('Pułapka: przy b = −6 liczysz −b = −(−6) = 6. Minus przed b zmienia jego znak!', 'warn')}` },
+    { html: `<h2>q: dwa sposoby</h2><div class="stack">
+        ${rule('1', '<b>Wstaw p do wzoru funkcji:</b> q = f(p). Najprostszy i najczęściej używany.')}
+        ${rule('2', `<b>Wzór z deltą:</b> ${fmt('q = −Δ / 4a')}, gdzie Δ = b² − 4ac.`)}</div>
+        <p class="mute">Wybierz przykład i klikaj kroki:</p>
+        <div class="row" style="justify-content:center" id="vxs"><button class="btn alt" data-i="0">x² − 4x + 1</button><button class="btn alt" data-i="1">−x² + 6x − 5</button><button class="btn alt" data-i="2">2x² − 8</button></div>
+        <div class="card"><div id="vx"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="vxb">Następny krok</button><button class="btn alt" id="vxr">Od nowa</button></div></div>`,
+      init(el) {
+        const EX = [[1, -4, 1], [-1, 6, -5], [2, 0, -8]];
+        const run = i => {
+          const [a, b, c] = EX[i], p = -b / (2 * a), q = a * p * p + b * p + c, D = b * b - 4 * a * c;
+          const pp = `<span style="color:var(--pink)">${signed(p)}</span>`, par = v => (v < 0 ? `(${signed(v)})` : String(v));
+          steps(el, 'vx', [
+            bq(`f(x) = ${sq(a, b, c)}`),
+            `<b>1.</b> Współczynniki: <b>a = ${signed(a)}</b>, <b>b = ${signed(b)}</b>, c = ${signed(c)}${b === 0 ? ' (brak x, więc b = 0)' : ''}`,
+            `<b>2.</b> ${fmt(`p = −b / 2a = ${b === 0 ? '0' : `−(${signed(b)})`} / (2 · ${par(a)}) = ${signed(-b)} / ${signed(2 * a)} = `)}${pp}`,
+            `<b>3a.</b> Wstawiam ${pp} w miejsce <b>każdego</b> x: q = ${a === 1 ? '' : a === -1 ? '−' : a}${'<span style="color:var(--pink)">(' + signed(p) + ')</span>'}² ${b ? `${b > 0 ? '+' : '−'} ${Math.abs(b)} · <span style="color:var(--pink)">(${signed(p)})</span>` : ''} ${c >= 0 ? '+' : '−'} ${Math.abs(c)} = <b style="color:var(--pink)">${signed(q)}</b>`,
+            `<b>3b.</b> Sprawdzenie deltą: Δ = ${par(b)}² − 4 · ${par(a)} · ${par(c)} = ${signed(D)}, ${fmt(`q = −Δ / 4a = ${signed(-D)} / ${signed(4 * a)} = `)}<b style="color:var(--pink)">${signed(q)}</b> ✓`,
+            `<b>Wierzchołek W(${signed(p)}, ${signed(q)})</b>` + plot({ x: [p - 5, p + 5], y: [Math.min(-5, q - 2), Math.max(5, q + 2)], step: 1, fns: [{ f: x => a * x * x + b * x + c }], pts: [{ x: p, y: q, color: C.vertex, label: `W(${signed(p)}, ${signed(q)})`, glow: true }] }),
+          ]);
+        };
+        $$('#vxs button', el).forEach(bt => bt.onclick = () => { sfx.tap(); run(+bt.dataset.i); });
+        run(0);
+      } },
+    { html: `<h2>Sprawdź sam: suwaki a, b, c</h2><div class="card">${slider('ga', 'a', -2, 2, 0.5, 1)}${slider('gb', 'b', -6, 6, 1, -2)}${slider('gc', 'c', -4, 4, 1, -3)}<div id="gv"></div></div>`,
+      init(el) { bindSliders(el, ['ga', 'gb', 'gc'], v => {
+        const { ga: a, gb: b, gc: c } = v;
+        if (!a) { $('#gv', el).innerHTML = '<p class="mute">a = 0: to nie jest parabola, tylko prosta.</p>'; return; }
+        const p = -b / (2 * a), q = a * p * p + b * p + c;
+        $('#gv', el).innerHTML = `<div class="bigq" style="font-size:22px">${fmt(`f(x) = ${sq(a, b, c)}`)}</div>
+          <div class="dstat">p = −(${fmtN(b)}) / (2 · ${fmtN(a)}) = <b style="color:var(--pink)">${fmtN(p)}</b> · q = f(${fmtN(p)}) = <b style="color:var(--pink)">${fmtN(q)}</b></div>
+          ${plot({ x: [-6, 6], y: [-6, 6], fns: [{ f: x => a * x * x + b * x + c }], pts: Math.abs(p) <= 6 && Math.abs(q) <= 6 ? [{ x: p, y: q, color: C.vertex, label: 'W' }] : [] })}`;
+      }); } },
     { html: `<h2>Ściąga paraboli</h2><div class="stack">
         ${rule('a', 'a > 0: ramiona w górę (uśmiech), a < 0: w dół. Im większe |a|, tym węższa parabola.')}
         ${rule('W', 'Wierzchołek: p = −b / 2a, q = f(p). W postaci kanonicznej widać go od razu.')}

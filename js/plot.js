@@ -62,7 +62,9 @@ export function plot(o) {
   }
   // punkty
   for (const p of o.pts || []) {
-    g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 6}" fill="${p.color || C.zero}" stroke="#12051d" stroke-width="1.5" ${p.glow ? `style="filter:drop-shadow(0 0 5px ${p.color || C.zero})"` : ''}/>`;
+    g += p.hollow
+      ? `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 6}" fill="var(--bg)" stroke="${p.color || C.zero}" stroke-width="2.5"/>`
+      : `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 6}" fill="${p.color || C.zero}" stroke="#12051d" stroke-width="1.5" ${p.glow ? `style="filter:drop-shadow(0 0 5px ${p.color || C.zero})"` : ''}/>`;
     if (p.label) g += `<text x="${X(p.x) + (p.dx ?? 8)}" y="${Y(p.y) + (p.dy ?? -8)}" font-size="12" font-weight="700" fill="${p.color || C.zero}">${p.label}</text>`;
   }
   return `<svg class="vis plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || 'Wykres funkcji'}">${g}</svg>`;
