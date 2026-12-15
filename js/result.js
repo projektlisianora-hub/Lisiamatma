@@ -1,7 +1,7 @@
 // Wspólny ekran końca walki (wygrana / przegrana) dla wszystkich typów walk.
 import { MONSTERS } from './content/world.js';
 import { monsterSVG } from './art.js';
-import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff } from './state.js';
+import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName } from './state.js';
 import { sfx } from './sound.js';
 import { $, bitSay, starsHTML } from './ui.js';
 
@@ -40,6 +40,7 @@ export function winScreen(view, r) {
       <div><b>${r.crits}</b><span>krytyki</span></div>
     </div>
     ${bitSay(stars === 3 ? 'Ani jednego błędu. Szacun!' : stars === 2 ? 'Prawie idealnie. Zagrasz na 3 gwiazdki?' : 'Wygrana to wygrana! Powtórka da więcej gwiazdek.', 'good', 'wow')}
+    ${S.fox.pending > 0 ? `<a class="btn cyan wide" href="#nagroda">${foxName()} czeka na nagrodę za awans!</a>` : ''}
     <div class="stack" style="width:100%">
       ${r.next ? `<a class="btn wide" href="${r.next}">Dalej</a>` : `<a class="btn wide" href="#mapa">Wróć na mapę</a>`}
       <button class="btn alt wide" id="again">Walcz jeszcze raz</button>

@@ -1,10 +1,12 @@
 // Lisia Matma: Cyber Arena — router i ekrany.
 import { REGIONS, MONSTERS, DEX_ORDER, findLesson } from './content/world.js';
 import { monsterSVG, silhouetteSVG, foxSVG } from './art.js';
-import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff } from './state.js';
+import { S, save, levelOf, xpFor, rankOf, streakNow, stage, BADGES, EVO_WINS, exportCode, importCode, reset, DIFFS, diffKey, setDiff, diff, foxName, foxLook, rewardOffer, claimReward, equip } from './state.js';
+import { ITEMS, SLOTS, GROWTH, growthOf } from './content/items.js';
 import { battle } from './battle.js';
 import { training } from './train.js';
 import { quiz } from './quiz.js';
+import { sfx } from './sound.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
 
 const view = $('#view');
@@ -13,7 +15,8 @@ const view = $('#view');
 function hud() {
   const lvl = levelOf(S.xp), a = xpFor(lvl), b = xpFor(lvl + 1);
   const st = streakNow();
-  $('#hudfox').innerHTML = foxSVG(30);
+  $('#hudfox').innerHTML = foxSVG(30, 'ok', foxLook());
+  $('#tabs a[data-t=profil]').classList.toggle('dot', S.fox.pending > 0);
   $('#hudlvl').innerHTML = `<span class="flame ${st ? '' : 'off'}" title="Seria dni"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M8 0c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 2-5 1-9z"/></svg>${st}</span>
     <span class="num">LV ${lvl}</span><span class="xpbar" title="${S.xp - a}/${b - a} XP"><i style="width:${100 * (S.xp - a) / (b - a)}%"></i></span>`;
   $('#snd').innerHTML = S.settings.sound
@@ -67,18 +70,57 @@ function welcome() {
       <h1>Cyber <b>Arena</b></h1>
       <p>Matematyka, która walczy. Pokonuj potwory, zbieraj je do Dexu i zdobywaj kolejne krainy.</p>
     </div>
-    ${bitSay('Cześć! Jestem <b>Bit</b>, cyber-lis i Twój partner. Jak mam Cię nazywać, łowco?')}
+    <div class="bit">${foxSVG(64, 'wow', { stage: 0 })}<div class="bubble">Cześć! Jestem Twoim <b>cyber-lisem</b> i partnerem w walkach. Będę rósł razem z Tobą. Nadaj mi imię!</div></div>
     <form id="f" class="stack">
+      <label for="fox" class="mute">Imię lisa</label>
+      <input id="fox" maxlength="16" autocomplete="off" placeholder="np. Rudi, Pixel, Iskra" required>
       <label for="nick" class="mute">Twój nick (zostaje tylko na tym urządzeniu)</label>
-      <input id="nick" maxlength="20" autocomplete="off" placeholder="np. NeonLis">
+      <input id="nick" maxlength="20" autocomplete="off" placeholder="np. NeonŁowca">
       <button class="btn wide">Wchodzę do gry</button>
     </form></div>`;
   $('#f').onsubmit = e => {
     e.preventDefault();
+    S.fox.name = $('#fox').value.trim() || 'Lis';
     S.nick = $('#nick').value.trim() || 'Łowca';
     save();
     location.hash = 'mapa';
   };
+}
+
+// Gracze sprzed aktualizacji: nadanie imienia lisowi
+function nameFox() {
+  view.innerHTML = `<div class="welcome">
+    <div class="card" style="text-align:center">${foxSVG(160, 'wow', foxLook())}</div>
+    ${bitSay('Nowość! Jestem <b>Twoim</b> lisem: rosnę razem z Tobą, a za każdy awans dostaję nowy przedmiot. Ale najpierw: jak mam się nazywać?')}
+    <form id="f" class="stack">
+      <input id="fox" maxlength="16" autocomplete="off" placeholder="np. Rudi, Pixel, Iskra" aria-label="Imię lisa" required>
+      <button class="btn wide">Gotowe</button>
+    </form></div>`;
+  $('#f').onsubmit = e => { e.preventDefault(); S.fox.name = $('#fox').value.trim() || 'Lis'; save(); route(); };
+}
+
+// Nagroda za awans: 1 z 3 przedmiotów
+function reward() {
+  const offer = rewardOffer();
+  if (!offer.length) { location.hash = 'profil'; return; }
+  const look = foxLook();
+  view.innerHTML = `<div class="lhead"><h1>Nagroda za awans</h1><span class="mute">${esc(foxName())} może wybrać <b>jeden</b> przedmiot. ${S.fox.pending > 1 ? `Do odebrania: ${S.fox.pending}.` : ''}</span></div>
+    <div class="rewards">${offer.map(id => {
+      const it = ITEMS[id];
+      return `<button class="rw" data-id="${id}">${foxSVG(120, 'wow', { ...look, eq: { ...look.eq, [it.slot]: id } })}<b>${it.name}</b><span>${SLOTS[it.slot]}</span></button>`;
+    }).join('')}</div>`;
+  $$('.rw').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    if (!claimReward(id)) return;
+    sfx.level();
+    view.innerHTML = `<div class="result"><h1>Nowy przedmiot!</h1>
+      <div>${foxSVG(200, 'wow', foxLook())}</div>
+      ${bitSay(`<b>${ITEMS[id].name}</b> już na mnie! Zmienisz to w garderobie w Profilu.`, 'good', 'wow')}
+      <div class="stack" style="width:100%">${S.fox.pending > 0 ? `<a class="btn wide" href="#nagroda" id="more">Kolejna nagroda (${S.fox.pending})</a>` : ''}
+      <a class="btn ${S.fox.pending > 0 ? 'alt' : ''} wide" href="#profil">Garderoba</a><a class="btn alt wide" href="#mapa">Mapa</a></div></div>`;
+    const more = $('#more'); if (more) more.onclick = e => { e.preventDefault(); reward(); };
+    hud();
+  });
 }
 
 const SKYLINE = `<svg viewBox="0 0 400 170" aria-hidden="true">
@@ -128,8 +170,8 @@ function lessonScreen(id) {
     <div class="stack">${l.stages.map((s, i) => {
       const open = stageOpen(l, i), rec = stage(l.id, s.id);
       const cls = [rec.wins ? 'done' : open ? 'open' : 'locked', s.boss ? 'boss' : ''].join(' ');
-      if (s.kind === 'train') return `<a class="stage ${cls}" href="${stageHref(l, s)}"><div class="pic">${foxSVG(60)}</div>
-        <div><div class="nm">${s.name}</div><div class="ty">Poznaj słabość potworów</div></div>
+      if (s.kind === 'train') return `<a class="stage ${cls}" href="${stageHref(l, s)}"><div class="pic">${foxSVG(60, 'ok', foxLook())}</div>
+        <div><div class="nm">${s.name}</div><div class="ty">${esc(foxName())} pokazuje słabość potworów</div></div>
         <div class="right">${rec.wins ? '<span style="color:var(--lime)">zaliczony</span>' : '<b style="color:var(--pink)">START</b>'}</div></a>`;
       const m = MONSTERS[s.monster];
       const evo = (S.dex[s.monster]?.wins || 0) >= EVO_WINS;
@@ -152,13 +194,33 @@ function dex() {
     }).join('')}</div>`;
 }
 
+function foxCard(lvl) {
+  const g = growthOf(lvl), nx = GROWTH[g + 1];
+  const owned = S.fox.owned;
+  return `<div class="card foxcard">
+    <div class="foxbig">${foxSVG(220, 'wow', foxLook())}</div>
+    <h2>${esc(foxName())}</h2>
+    <div class="mute">${GROWTH[g].name}${nx ? ` · urośnie na poziomie ${nx.from}` : ' · pełna moc!'}</div>
+    ${S.fox.pending > 0 ? `<a class="btn cyan wide" href="#nagroda" style="margin-top:10px">Odbierz nagrodę za awans (${S.fox.pending})</a>` : ''}
+    <h3 style="margin:16px 0 6px">Garderoba <span class="mute" style="font-size:14px">${owned.length}/${Object.keys(ITEMS).length}</span></h3>
+    ${owned.length ? Object.entries(SLOTS).map(([slot, nm]) => {
+      const mine = owned.filter(id => ITEMS[id].slot === slot);
+      if (!mine.length) return '';
+      return `<div class="wr"><span class="mute">${nm}</span><div class="chips">
+        <button data-s="${slot}" data-id="" class="${S.fox.eq[slot] ? '' : 'on'}">brak</button>
+        ${mine.map(id => `<button data-s="${slot}" data-id="${id}" class="${S.fox.eq[slot] === id ? 'on' : ''}">${ITEMS[id].name}</button>`).join('')}</div></div>`;
+    }).join('') : '<p class="mute" style="margin:0">Pusto. Za każdy awans dostaniesz przedmiot do wyboru.</p>'}
+  </div>`;
+}
+
 function profile() {
   const lvl = levelOf(S.xp);
   const wins = Object.values(S.dex).reduce((s, d) => s + d.wins, 0);
   view.innerHTML = `<div class="stack">
-    <div class="card pcard">${foxSVG(72, 'wow')}<div><h1>${esc(S.nick || 'Łowca')}</h1>
+    <div class="card pcard"><div><h1>${esc(S.nick || 'Łowca')}</h1>
       <div class="mute">Poziom ${lvl} · ${rankOf(lvl)} · ${S.xp} XP</div>
       <div class="mute">Wygrane walki: ${wins} · Seria: ${streakNow()} dni</div></div></div>
+    ${foxCard(lvl)}
     <h2 class="sec" style="margin-top:12px">Odznaki</h2>
     <div class="badges">${Object.entries(BADGES).map(([id, b]) => `<div class="badge ${S.badges[id] ? 'on' : ''}"><i>${S.badges[id] ? '★' : '☆'}</i><b>${b.name}</b><span>${b.desc}</span></div>`).join('')}</div>
     <h2 class="sec">Przenieś postęp</h2>
@@ -169,7 +231,10 @@ function profile() {
     <h2 class="sec">Ustawienia</h2>
     <span class="mute">Poziom trudności walk</span>
     ${diffHTML()}
+    <span class="mute">Twój nick</span>
     <form id="nf" class="row" style="flex-wrap:nowrap"><input id="nick" maxlength="20" value="${esc(S.nick)}" aria-label="Nick"><button class="btn alt">Zapisz</button></form>
+    <span class="mute">Imię lisa</span>
+    <form id="ff" class="row" style="flex-wrap:nowrap"><input id="foxn" maxlength="16" value="${esc(foxName())}" aria-label="Imię lisa"><button class="btn alt">Zapisz</button></form>
     <div id="rz"><button class="btn alt" id="rst">Zacznij od zera</button></div>
   </div>`;
   $('#exp').onclick = async () => {
@@ -183,6 +248,8 @@ function profile() {
     catch (e) { toast('Ten kod nie działa'); }
   };
   bindDiff(profile);
+  $$('.wr button').forEach(b => b.onclick = () => { sfx.tap(); equip(b.dataset.s, b.dataset.id || null); hud(); profile(); });
+  $('#ff').onsubmit = e => { e.preventDefault(); S.fox.name = $('#foxn').value.trim() || 'Lis'; save(); toast('Zapisano'); hud(); profile(); };
   $('#nf').onsubmit = e => { e.preventDefault(); S.nick = $('#nick').value.trim() || 'Łowca'; save(); toast('Zapisano'); profile(); };
   $('#rst').onclick = () => {
     $('#rz').innerHTML = `<div class="card stack"><b>Na pewno? Stracisz cały postęp.</b><div class="row">
@@ -199,6 +266,8 @@ function route() {
   view.classList.remove('flash');
   $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.t === p || (p !== 'dex' && p !== 'profil' && x.dataset.t === 'mapa')));
   if (!S.nick && p !== 'profil') welcome();
+  else if (!S.fox.name) nameFox();
+  else if (p === 'nagroda') reward();
   else if (p === 'lekcja') lessonScreen(a);
   else if (p === 'trening') {
     const f = findLesson(a);

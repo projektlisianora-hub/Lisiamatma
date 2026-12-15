@@ -241,7 +241,8 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 .colw{display:grid;justify-content:center;gap:2px;font-family:var(--f-title);font-weight:700;font-size:clamp(30px,8vw,40px);margin:8px 0}
 .cr{display:grid;grid-template-columns:repeat(calc(var(--w) + 1),1.1em);text-align:center}
 .cr.line{border-bottom:3px solid var(--ink);padding-bottom:2px}
-.cr.carry{font-size:.45em;color:var(--lime);height:1.3em;align-items:end}
+.cr.carry{color:var(--lime);height:.6em;align-items:end;line-height:1}
+.cr.carry .cc{font-size:.45em}
 .cr.carry.neg{color:var(--red)}
 .cr.res{color:var(--lime)}
 .cs{color:var(--cyan)}
@@ -281,3 +282,27 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 .arena.compact{padding-bottom:2px}
 .kgrid button,.kback{min-height:50px}
 .task .bigq{margin:4px 0}
+.lst{margin:6px 0;line-height:2}
+.lst span{display:inline-block;min-width:30px;text-align:center;margin:0 2px;padding:0 4px;border-radius:8px;background:var(--panel2);font-family:var(--f-title);font-weight:700}
+.lst span.com{background:#33f0ff33;color:var(--cyan)}
+.lst span.top{background:var(--lime);color:#12051d}
+.bigq.fstep{font-size:clamp(22px,6vw,30px);color:var(--mute)}
+.bigq .frac{font-size:.8em}
+.qm{color:var(--cyan)}
+/* lis gracza */
+.foxcard{text-align:center;background:radial-gradient(70% 60% at 50% 30%,#ff6a2a22,transparent),var(--panel)}
+.foxbig svg{width:min(220px,60vw);height:auto;filter:drop-shadow(0 0 18px #ff6a2a55)}
+.foxcard h2{font-size:28px;margin-top:6px}
+.wr{text-align:left;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{min-height:40px;padding:6px 12px;border-radius:12px;background:var(--panel2);border:2px solid var(--line);font-size:14px}
+.chips button.on{border-color:var(--lime);color:var(--lime)}
+.rewards{display:grid;gap:12px}
+.rw{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:10px}
+.rw:hover{border-color:var(--cyan)}
+.rw svg{grid-row:span 2}
+.rw b{font-family:var(--f-title);font-size:20px;align-self:end}
+.rw span{color:var(--mute);font-size:14px;align-self:start}
+nav.tabs a.dot{position:relative}
+nav.tabs a.dot::after{content:"";position:absolute;top:8px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.hud{padding-top:calc(10px + env(safe-area-inset-top))}

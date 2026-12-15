@@ -5,6 +5,11 @@
 - Mechanika: trening z Bitem, walki (wyrażenia, quiz, klawiatura, słupki krok po kroku), 3 poziomy trudności, XP, rangi, seria dni, odznaki, Cyber-Dex z ewolucjami, przenoszenie postępu kodem.
 - Podgląd w Claude (artefakt) + kod na GitHubie (`main`).
 
+## Aktualizacja 15.12.2026
+- Poprawki: pytanie „… to to samo co:” (prawa działań), wyrównanie przeniesień w słupkach, prostsze NWD/NWW, rozbudowane ułamki (wspólny mianownik krok po kroku, odejmowanie, mnożenie, dzielenie, zamiana na dziesiętne) z nowymi potworami Mianowiec i Odwracacz.
+- Lis gracza: własne imię (wszędzie), 4 etapy wzrostu wg poziomu, nagroda 1 z 3 za każdy awans, 25 przedmiotów wyglądu, garderoba w Profilu.
+- Ikona i manifest: grę można dodać do ekranu głównego telefonu.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

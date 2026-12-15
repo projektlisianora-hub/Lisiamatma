@@ -32,6 +32,8 @@ export const MONSTERS = {
   // Ułamki
   kawalek: M('Kawałek', 'Kawałkor', 'Czym jest ułamek', '#ffb02e', '#ff3d7a', 'tri', '½', 1, 'Kroi wszystko na równe części i zabiera kilka dla siebie.'),
   skracacz: M('Skracacz', 'Skracacz Ultra', 'Skracanie', '#b6ff3b', '#2b8a3a', 'square', '÷', 2, 'Dzieli licznik i mianownik przez to samo. Robi z 6/8 zgrabne 3/4.'),
+  mianowiec: M('Mianowiec', 'Mianowiec Prime', 'Wspólny mianownik', '#ff9a3d', '#7a1bff', 'hex', '/12', 2, 'Kroi ułamki na różne kawałki, żeby nie dało się ich dodać. Pokonasz go, gdy pokroisz oba na takie same.'),
+  odwracacz: M('Odwracacz', 'Odwracacz Flip', 'Mnożenie i dzielenie', '#2effc8', '#ff3df2', 'diamond', '⇅', 3, 'Przewraca ułamki do góry nogami. Przy dzieleniu to akurat pomaga!'),
   dziesietniak: M('Dziesiętniak', 'Dziesiętniak Max', 'Ułamki dziesiętne', '#33f0ff', '#7a1bff', 'orb', '0,1', 2, 'Zamienia ułamki w liczby z przecinkiem. 1/4 to dla niego 0,25.'),
   ulamkorn: M('Ułamkorn', 'Ułamkorn Prime', 'BOSS', '#ff3df2', '#ffb02e', 'boss', '¾', 4, 'Ma tyle kawałków, że sam się w nich gubi. Boss lekcji ułamków.'),
   // Kolejność działań
@@ -46,9 +48,9 @@ export const MONSTERS = {
 export const DEX_ORDER = ['cyfrowiec', 'rozkladak', 'megabajt', 'podwajacz', 'dziewiatek', 'siodmak', 'tabliczor',
   'zamieniak', 'rozdzielak', 'prawodawca', 'sumator', 'odejmak', 'mnozyciel', 'dzielniak',
   'mnozak', 'lewoskret', 'nawiasor', 'nawiasaurus', 'cechak', 'pierwszak', 'wspolniak',
-  'minusik', 'znakowiec', 'mrozik', 'kawalek', 'skracacz', 'dziesietniak', 'ulamkorn', 'neonator', 'potegon', 'pierwiastor'];
+  'minusik', 'znakowiec', 'mrozik', 'kawalek', 'skracacz', 'mianowiec', 'odwracacz', 'dziesietniak', 'ulamkorn', 'neonator', 'potegon', 'pierwiastor'];
 
-const T = { id: 'trening', kind: 'train', name: 'Trening z Bitem' };
+const T = { id: 'trening', kind: 'train', name: 'Trening' };
 const Q = (id, monster, gen, rounds, extra = {}) => ({ id, kind: 'battle', mode: 'quiz', monster, gen, rounds, ...extra });
 
 export const REGIONS = [
@@ -89,7 +91,9 @@ export const REGIONS = [
       { id: 'ulamki', name: 'Ułamki zwykłe i dziesiętne', stages: [T,
         Q('m1', 'kawalek', 'ulamki.see', 6, { tip: 'Mianownik (dół) mówi, na ile części dzielimy. Licznik (góra), ile bierzemy.' }),
         Q('m2', 'skracacz', 'ulamki.simplify', 6, { tip: 'Skracasz, dzieląc licznik i mianownik przez tę samą liczbę.' }),
-        Q('m3', 'dziesietniak', 'ulamki.dec', 6, { tip: '1/2 = 0,5; 1/4 = 0,25; 1/5 = 0,2; 1/10 = 0,1.' }),
+        Q('m4', 'mianowiec', 'ulamki.common', 4, { tip: 'Krok 1: wspólny mianownik (pierwsza wspólna wielokrotność). Krok 2 i 3: licznik mnożysz przez to samo co mianownik. Krok 4: działanie na licznikach.' }),
+        Q('m5', 'odwracacz', 'ulamki.muldiv', 5, { tip: 'Mnożenie: licznik × licznik, mianownik × mianownik. Dzielenie: odwróć drugi ułamek i pomnóż.' }),
+        Q('m3', 'dziesietniak', 'ulamki.dec', 5, { tip: 'Rozszerz ułamek do mianownika 10, 100 lub 1000. Ile zer w mianowniku, tyle cyfr po przecinku.' }),
         Q('boss', 'ulamkorn', 'ulamki.boss', 8, { boss: true, tip: 'Dodajesz ułamki tylko przy wspólnym mianowniku: dodajesz liczniki, mianownik zostaje.' })] },
       { id: 'arena', name: 'Arena Neon City', final: true, stages: [
         Q('boss', 'neonator', 'neon.boss', 10, { boss: true, finale: true, badge: 'neon', tip: 'Strażnik miesza wszystkie tematy. Powtórz lekcję, która sprawiła Ci kłopot.' })] },

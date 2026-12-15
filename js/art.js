@@ -1,4 +1,5 @@
-// Grafika wektorowa: cyber-potwory i lis Bit. Wszystko rysowane kodem (SVG).
+import { ITEMS, FURS } from './content/items.js';
+// Grafika wektorowa: cyber-potwory i lis gracza. Wszystko rysowane kodem (SVG).
 
 let uid = 0;
 
@@ -73,19 +74,42 @@ export function silhouetteSVG() {
     <text x="100" y="130" text-anchor="middle" font-family="Chakra Petch, monospace" font-size="60" font-weight="700" fill="#4b3d75">?</text></svg>`;
 }
 
-// Bit — cyber-lis, przewodnik gracza.
-export function foxSVG(size = 64, mood = 'ok') {
+// Lis gracza — rośnie z poziomem (stage 0–3) i nosi przedmioty (look.eq).
+
+export function foxSVG(size = 64, mood = 'ok', look = {}) {
   const id = 'f' + (++uid);
-  const mouth = mood === 'sad' ? 'M42 70 q8 -6 16 0' : mood === 'wow' ? 'M46 68 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0' : 'M40 66 q10 9 20 0';
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="fox" role="img" aria-label="Bit, cyber-lis">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff4f1f"/></linearGradient></defs>
-    <path d="M14 8 L36 34 L22 46 Z M86 8 L64 34 L78 46 Z" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
-    <path d="M20 16 L32 33 L24 40 Z M80 16 L68 33 L76 40 Z" fill="#3a1030"/>
-    <path d="M50 24 C74 24 88 40 88 54 C88 66 70 84 50 90 C30 84 12 66 12 54 C12 40 26 24 50 24 Z" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
-    <path d="M22 60 C30 72 40 80 50 90 C60 80 70 72 78 60 C66 66 58 62 50 62 C42 62 34 66 22 60 Z" fill="#fff1e4"/>
-    <rect x="24" y="40" width="52" height="14" rx="7" fill="#0b0716" stroke="#33f0ff" stroke-width="2"/>
-    <rect x="30" y="44" width="14" height="6" rx="3" fill="#33f0ff"/><rect x="56" y="44" width="14" height="6" rx="3" fill="#33f0ff"/>
-    <circle cx="50" cy="60" r="4" fill="#0b0716"/>
+  const stage = look.stage ?? 1;
+  const eq = look.eq || {};
+  const furKey = eq.fur ? ITEMS[eq.fur]?.fur : 'orange';
+  const [f1, f2] = FURS[furKey] || FURS.orange;
+  const it = slot => (eq[slot] && ITEMS[eq[slot]]?.svg) || '';
+  const mouth = mood === 'sad' ? 'M42 72 q8 -6 16 0' : mood === 'wow' ? 'M46 70 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0' : 'M40 68 q10 9 20 0';
+  // proporcje: szczeniak ma krótsze uszy i większe oczy
+  const ear = [`M20 22 L36 38 L24 48 Z M80 22 L64 38 L76 48 Z`, `M14 10 L36 34 L22 46 Z M86 10 L64 34 L78 46 Z`,
+    `M10 2 L36 34 L20 46 Z M90 2 L64 34 L80 46 Z`, `M10 2 L36 34 L20 46 Z M90 2 L64 34 L80 46 Z`][stage];
+  const inner = [`M24 28 L33 38 L27 43 Z M76 28 L67 38 L73 43 Z`, `M20 18 L32 33 L24 40 Z M80 18 L68 33 L76 40 Z`,
+    `M17 11 L32 33 L23 41 Z M83 11 L68 33 L77 41 Z`, `M17 11 L32 33 L23 41 Z M83 11 L68 33 L77 41 Z`][stage];
+  const head = stage === 0
+    ? `M50 28 C76 28 88 44 88 58 C88 72 70 86 50 90 C30 86 12 72 12 58 C12 44 24 28 50 28 Z`
+    : `M50 24 C74 24 88 40 88 54 C88 66 70 84 50 90 C30 84 12 66 12 54 C12 40 26 24 50 24 Z`;
+  const eyes = it('eyes') || (stage === 0
+    ? `<circle cx="36" cy="50" r="7" fill="#12051d"/><circle cx="64" cy="50" r="7" fill="#12051d"/><circle cx="38" cy="48" r="2.5" fill="#fff"/><circle cx="66" cy="48" r="2.5" fill="#fff"/>`
+    : `<rect x="24" y="40" width="52" height="14" rx="7" fill="#0b0716" stroke="#33f0ff" stroke-width="2"/><rect x="30" y="44" width="14" height="6" rx="3" fill="#33f0ff"/><rect x="56" y="44" width="14" height="6" rx="3" fill="#33f0ff"/>`);
+  const tufts = stage >= 2 ? `<path d="M12 56 l-8 4 l9 2 l-6 5 l10 -1 M88 56 l8 4 l-9 2 l6 5 l-10 -1" fill="${f2}" stroke="${f2}" stroke-width="1"/>` : '';
+  const cyber = stage >= 3 ? `<path d="M50 26 v8 l-6 5 M50 34 l6 5" fill="none" stroke="#33f0ff" stroke-width="1.8" style="filter:drop-shadow(0 0 2px #33f0ff)"/>
+    <circle cx="11" cy="4" r="3" fill="#ff3df2" style="filter:drop-shadow(0 0 3px #ff3df2)"/><circle cx="89" cy="4" r="3" fill="#ff3df2" style="filter:drop-shadow(0 0 3px #ff3df2)"/>` : '';
+  return `<svg viewBox="-4 -6 108 110" width="${size}" height="${size}" class="fox" role="img" aria-label="${look.name || 'Lis'}, cyber-lis">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs>
+    ${it('aura')}
+    <path d="${ear}" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
+    <path d="${inner}" fill="#3a1030"/>
+    ${tufts}
+    <path d="${head}" fill="url(#${id})" stroke="#ffd2a8" stroke-width="2"/>
+    <path d="M22 62 C30 74 40 82 50 90 C60 82 70 74 78 62 C66 68 58 64 50 64 C42 64 34 68 22 62 Z" fill="#fff1e4"/>
+    ${cyber}
+    ${eyes}
+    <circle cx="50" cy="62" r="4" fill="#0b0716"/>
     <path d="${mouth}" fill="none" stroke="#0b0716" stroke-width="3" stroke-linecap="round"/>
+    ${it('neck')}${it('head')}
   </svg>`;
 }

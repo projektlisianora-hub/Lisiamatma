@@ -1,5 +1,7 @@
 // Stan gracza zapisywany w przeglądarce (bez konta). Klucz i struktura muszą zostać zgodne wstecz.
 
+import { ITEMS, growthOf } from './content/items.js';
+
 const KEY = 'lisiamatma.save.v1';
 
 const fresh = () => ({
@@ -9,14 +11,16 @@ const fresh = () => ({
   dex: {},             // 'mnozak' -> { wins }
   badges: {},          // id -> data zdobycia
   settings: { sound: true },
+  fox: freshFox(),
 });
+const freshFox = () => ({ v: 1, name: '', owned: [], eq: {}, pending: 0, offer: null });
 
 export let S = load();
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) { const d = JSON.parse(raw); return { ...fresh(), ...d, fox: d.fox || null }; }
   } catch (e) { /* brak dostępu do pamięci */ }
   return fresh();
 }
@@ -33,7 +37,8 @@ export function exportCode() {
 export function importCode(code) {
   const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
   if (typeof data !== 'object' || data.v !== 1) throw new Error('Zły kod');
-  S = { ...fresh(), ...data };
+  S = { ...fresh(), ...data, fox: data.fox || null };
+  migrate();
   save();
 }
 
@@ -46,9 +51,11 @@ export const rankOf = lvl => RANKS[Math.min(RANKS.length - 1, Math.floor((lvl - 
 export function addXP(n) {
   const before = levelOf(S.xp);
   S.xp += n;
+  const gained = levelOf(S.xp) - before;
+  if (gained > 0) S.fox.pending += gained;
   touchStreak();
   save();
-  return levelOf(S.xp) > before;
+  return gained > 0;
 }
 
 const today = () => {
@@ -126,5 +133,42 @@ export function recordWin(lessonId, stageId, stars, monsterId) {
 export function markDone(lessonId, stageId) {
   const k = `${lessonId}/${stageId}`;
   if (!S.stages[k]) S.stages[k] = { stars: 3, wins: 1 };
+  save();
+}
+
+// ---- Lis gracza ----
+// Starsze zapisy nie mają lisa: dostają go z nagrodami za już zdobyte poziomy.
+function migrate() {
+  if (!S.fox || !S.fox.v) {
+    S.fox = { ...freshFox(), pending: Math.min(12, levelOf(S.xp) - 1) };
+    save();
+  }
+}
+migrate();
+
+export const foxName = () => S.fox.name || 'Lis';
+export const foxLook = () => ({ stage: growthOf(levelOf(S.xp)), eq: S.fox.eq, name: foxName() });
+
+// 3 losowe przedmioty, których gracz jeszcze nie ma (zapamiętane, żeby odświeżenie nie losowało od nowa)
+export function rewardOffer() {
+  if (S.fox.pending <= 0) return [];
+  const free = Object.keys(ITEMS).filter(id => !S.fox.owned.includes(id));
+  if (!S.fox.offer || S.fox.offer.some(id => S.fox.owned.includes(id))) {
+    S.fox.offer = free.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
+    save();
+  }
+  return S.fox.offer;
+}
+export function claimReward(id) {
+  if (S.fox.pending <= 0 || !S.fox.offer?.includes(id)) return false;
+  S.fox.owned.push(id);
+  S.fox.eq[ITEMS[id].slot] = id;
+  S.fox.pending--; S.fox.offer = null;
+  save();
+  return true;
+}
+export function equip(slot, id) {
+  if (id && !S.fox.owned.includes(id)) return;
+  if (id) S.fox.eq[slot] = id; else delete S.fox.eq[slot];
   save();
 }

@@ -1,6 +1,6 @@
-// Trening: Bit pokazuje „słabość potworów”, czyli zasady kolejności działań — krok po kroku.
+// Trening: lis gracza pokazuje „słabość potworów”, czyli zasady kolejności działań — krok po kroku.
 import * as E from './engine/expr.js';
-import { markDone, addXP, stage } from './state.js';
+import { markDone, addXP, stage, foxName } from './state.js';
 import { sfx } from './sound.js';
 import { $, $$, exprHTML, bitSay } from './ui.js';
 import { TRAININGS } from './content/training.js';
@@ -42,7 +42,7 @@ const why = (t, i) => {
 export function training(view, { lesson, next }) {
   const slides = TRAININGS[lesson.id] || [
     {
-      html: `${bitSay('Hej, jestem <b>Bit</b>. Potwory z Neon City zastawiają jedną pułapkę: <b>kolejność działań</b>. Sprawdźmy, czy dasz się złapać.')}
+      html: `${bitSay(`Hej, tu <b>${foxName()}</b>. Potwory z Neon City zastawiają jedną pułapkę: <b>kolejność działań</b>. Sprawdźmy, czy dasz się złapać.`)}
         <div class="card" style="text-align:center"><p class="mute" style="margin:0">Ile to jest?</p>${exprHTML(E.parse('2 + 3 × 4'))}
         <div class="choices"><button data-q="20">20</button><button data-q="14">14</button></div><div id="qa"></div></div>`,
       init(el) {

@@ -149,8 +149,43 @@ export const TRAININGS = {
         });
         draw();
       } },
-    { html: `<h2>NWD i NWW</h2><p class="mute"><b>NWD</b>: największy wspólny dzielnik. NWD(12, 18) = 6, bo 6 dzieli obie liczby.<br><b>NWW</b>: najmniejsza wspólna wielokrotność, czyli pierwszy moment, gdy dwa rytmy się spotkają.</p>
-        <div class="card">${rhythm(4, 6, 26)}<p class="mute" style="text-align:center;margin:6px 0 0">Co 4 i co 6: spotkanie w 12 i 24. NWW(4, 6) = <b style="color:var(--lime)">12</b>.</p></div>` },
+    { html: `<h2>NWD: dzielimy na równe paczki</h2>
+        ${bitSay('Masz <b>12 cukierków</b> i <b>18 żelków</b>. Chcesz zrobić jak najwięcej <b>takich samych paczek</b>, bez resztek. Ile paczek?')}
+        <div class="card"><div id="nwd"></div><div class="row" style="justify-content:center"><button class="btn alt" id="nwdn">Inny przykład</button></div></div>`,
+      init(el) {
+        const pairs = [[12, 18], [8, 12], [15, 25], [16, 24], [9, 21], [20, 30]];
+        let k = 0;
+        const divs = n => Array.from({ length: n }, (_, i) => i + 1).filter(d => n % d === 0);
+        const draw = () => {
+          const [a, b] = pairs[k], da = divs(a), db = divs(b), common = da.filter(d => db.includes(d)), g = Math.max(...common);
+          const list = (n, ds) => `<div class="lst"><b>${n}</b> dzieli się przez: ${ds.map(d => `<span class="${d === g ? 'top' : common.includes(d) ? 'com' : ''}">${d}</span>`).join('')}</div>`;
+          $('#nwd', el).innerHTML = `${list(a, da)}${list(b, db)}
+            <p class="mute" style="margin:8px 0 0">Wspólne dzielniki są podświetlone. Największy z nich to <b style="color:var(--lime)">NWD(${a}, ${b}) = ${g}</b>.</p>
+            <p class="mute" style="margin:4px 0 0">Czyli ${g} paczek: w każdej ${a / g} i ${b / g}.</p>`;
+        };
+        $('#nwdn', el).onclick = () => { sfx.tap(); k = (k + 1) % pairs.length; draw(); };
+        draw();
+      } },
+    { html: `<h2>NWW: kiedy się spotkają?</h2>
+        ${bitSay('Autobus odjeżdża <b>co 4 minuty</b>, tramwaj <b>co 6 minut</b>. Właśnie odjechały razem. Za ile minut znów odjadą razem?')}
+        <div class="card"><div id="nww"></div><div class="row" style="justify-content:center"><button class="btn alt" id="nwwn">Inny przykład</button></div></div>`,
+      init(el) {
+        const pairs = [[4, 6], [3, 5], [6, 8], [4, 10], [6, 9], [5, 10]];
+        let k = 0;
+        const draw = () => {
+          const [a, b] = pairs[k], L = a * b / ((x, y) => { while (y) [x, y] = [y, x % y]; return x; })(a, b);
+          const mul = n => Array.from({ length: L / n + 1 }, (_, i) => n * (i + 1));
+          const list = (n) => `<div class="lst"><b>co ${n}:</b> ${mul(n).map(v => `<span class="${v === L ? 'top' : ''}">${v}</span>`).join('')}</div>`;
+          $('#nww', el).innerHTML = `${list(a)}${list(b)}${rhythm(a, b, Math.min(40, L + Math.min(a, b)))}
+            <p class="mute" style="margin:6px 0 0">Wypisz kolejne wielokrotności obu liczb. Pierwsza wspólna to <b style="color:var(--lime)">NWW(${a}, ${b}) = ${L}</b>.</p>`;
+        };
+        $('#nwwn', el).onclick = () => { sfx.tap(); k = (k + 1) % pairs.length; draw(); };
+        draw();
+      } },
+    { html: `<h2>Jak nie pomylić?</h2><div class="stack">
+        <div class="rule"><div class="k">NWD</div><div><b>D jak dzielimy.</b> Szukasz największej liczby, przez którą <b>obie</b> się dzielą. Wynik jest <b>mniejszy</b> lub równy obu liczbom.</div></div>
+        <div class="rule"><div class="k">NWW</div><div><b>W jak wielokrotność.</b> Szukasz najmniejszej liczby, do której <b>obie</b> „doskakują”. Wynik jest <b>większy</b> lub równy obu liczbom.</div></div></div>
+        ${bitSay('Szybki test: NWD(6, 9) = 3, bo 3 dzieli 6 i 9. NWW(6, 9) = 18, bo 18 to pierwsza liczba z obu list.')}` },
   ],
   // ------------------------------------------------------------
   ujemne: [
@@ -194,12 +229,82 @@ export const TRAININGS = {
     { html: `<h2>Te same kawałki, inne nazwy</h2><p class="mute">Zobacz: zamalowana jest zawsze połowa. Rozszerzanie i skracanie to mnożenie lub dzielenie licznika i mianownika <b>przez to samo</b>.</p>
         <div class="card stack" style="text-align:center"><div class="bigq">${fmt('1/2 = 2/4 = 4/8')}</div>${fracBar(1, 2)}${fracBar(2, 4, 'var(--cyan)')}${fracBar(4, 8, 'var(--lime)')}</div>
         ${bitSay(`Skracanie: ${fmt('6/8')} → dzielisz oba przez 2 → ${fmt('3/4')}.`)}` },
-    { html: `<h2>Ułamki dziesiętne</h2><p class="mute">To ułamki o mianowniku 10, 100, 1000 zapisane z przecinkiem.</p>
-        <div class="stack">${[['1/2', '0,5'], ['1/4', '0,25'], ['3/4', '0,75'], ['1/5', '0,2'], ['1/10', '0,1']].map(([a, b]) => `<div class="rule"><div class="k">${fmt(a)}</div><div class="bigq" style="font-size:24px;margin:0">= ${b}</div></div>`).join('')}</div>
-        ${bitSay('Dodając ułamki dziesiętne pisemnie, ustaw przecinek pod przecinkiem.')}` },
-    { html: `<h2>Działania na ułamkach</h2><div class="stack">
-        <div class="rule"><div class="k">+</div><div>Ten sam mianownik: dodaj liczniki. ${fmt('2/7 + 3/7 = 5/7')}</div></div>
-        <div class="rule"><div class="k">≠</div><div>Różne mianowniki: najpierw wspólny. ${fmt('1/2 + 1/4 = 2/4 + 1/4 = 3/4')}</div></div>
-        <div class="rule"><div class="k">z</div><div>${fmt('3/4')} z 20: 20 : 4 = 5, potem 5 × 3 = 15</div></div></div>` },
+    { html: `<h2>Wspólny mianownik: po co?</h2>
+        ${bitSay('Ile to ½ + ⅓? Nie da się dodać połówki do trzeciej części tak po prostu: <b>kawałki mają różne rozmiary</b>. Najpierw trzeba je pokroić na takie same.')}
+        <div class="card" style="text-align:center"><div id="cm"></div><button class="btn cyan" id="cmb">Pokrój na takie same kawałki</button></div>`,
+      init(el) {
+        let cut = false;
+        const draw = () => {
+          $('#cm', el).innerHTML = cut
+            ? `<div class="bigq">${fmt('3/6 + 2/6 = 5/6')}</div>${fracBar(3, 6)}${fracBar(2, 6, 'var(--cyan)')}<p class="mute">Teraz oba paski mają <b>6 równych części</b>. Dodajemy kawałki: 3 + 2 = 5 szóstych.</p>`
+            : `<div class="bigq">${fmt('1/2 + 1/3 = ?')}</div>${fracBar(1, 2)}${fracBar(1, 3, 'var(--cyan)')}<p class="mute">Różowy kawałek jest większy od niebieskiego. Nie da się ich po prostu policzyć razem.</p>`;
+          $('#cmb', el).textContent = cut ? 'Pokaż jeszcze raz' : 'Pokrój na takie same kawałki';
+        };
+        $('#cmb', el).onclick = () => { sfx.tap(); cut = !cut; draw(); };
+        draw();
+      } },
+    { html: `<h2>Wspólny mianownik w 3 krokach</h2><p class="mute">Klikaj „Następny krok”. Na tych samych krokach opiera się walka z Mianowcem.</p>
+        <div class="card"><div id="cs"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="csn">Następny krok</button><button class="btn alt" id="csr">Inny przykład</button></div></div>`,
+      init(el) {
+        const ex = [[1, 4, 1, 6], [2, 3, 1, 4], [1, 6, 3, 8], [3, 4, 2, 5], [5, 6, 1, 9]];
+        let e = 0, k = 0;
+        const g = (x, y) => { while (y) [x, y] = [y, x % y]; return x; };
+        const draw = () => {
+          const [a, b, c, d] = ex[e], L = b * d / g(b, d), m1 = L / b, m2 = L / d;
+          const mb = Array.from({ length: L / b }, (_, i) => b * (i + 1)), md = Array.from({ length: L / d }, (_, i) => d * (i + 1));
+          const parts = [
+            `<div class="bigq">${fmt(`${a}/${b} + ${c}/${d}`)}</div>`,
+            `<p><b>Krok 1. Wspólny mianownik.</b> Wypisz wielokrotności obu mianowników i znajdź pierwszą wspólną:</p>
+             <div class="lst"><b>${b}:</b> ${mb.map(v => `<span class="${v === L ? 'top' : ''}">${v}</span>`).join('')}</div>
+             <div class="lst"><b>${d}:</b> ${md.map(v => `<span class="${v === L ? 'top' : ''}">${v}</span>`).join('')}</div>`,
+            `<p><b>Krok 2. Przez ile mnożę?</b> ${L} : ${b} = <b>${m1}</b> oraz ${L} : ${d} = <b>${m2}</b>. Licznik mnożę przez <b>to samo</b> co mianownik:</p>
+             <div class="bigq" style="font-size:24px">${fmt(`${a}/${b} = ${a * m1}/${L}`)} &nbsp; ${fmt(`${c}/${d} = ${c * m2}/${L}`)}</div>`,
+            `<p><b>Krok 3. Licz na licznikach.</b> Mianownik zostaje bez zmian:</p>
+             <div class="bigq" style="font-size:26px">${fmt(`${a * m1}/${L} + ${c * m2}/${L} = ${a * m1 + c * m2}/${L}`)}</div>`,
+          ];
+          $('#cs', el).innerHTML = parts.slice(0, k + 1).join('');
+          $('#csn', el).style.display = k < 3 ? '' : 'none';
+        };
+        $('#csn', el).onclick = () => { sfx.tap(); k = Math.min(3, k + 1); draw(); };
+        $('#csr', el).onclick = () => { sfx.tap(); e = (e + 1) % ex.length; k = 0; draw(); };
+        draw();
+      } },
+    { html: `<h2>Odejmowanie ułamków</h2><p class="mute">Dokładnie tak samo jak dodawanie: wspólny mianownik, a potem odejmujesz liczniki.</p>
+        <div class="card stack">
+          <div class="bigq" style="font-size:26px">${fmt('3/4 − 1/3')}</div>
+          <p style="margin:0">Wspólny mianownik: 4: 4, 8, <b>12</b> · 3: 3, 6, 9, <b>12</b></p>
+          <div class="bigq" style="font-size:26px">${fmt('9/12 − 4/12 = 5/12')}</div>
+          ${fracBar(9, 12)}${fracBar(4, 12, 'var(--cyan)')}
+        </div>
+        ${bitSay('Najczęstszy błąd: odejmowanie mianowników. 3/4 − 1/3 to <b>nie</b> 2/1! Mianownik to tylko „rozmiar kawałka”.', 'warn')}` },
+    { html: `<h2>Mnożenie ułamków</h2><p class="mute">Tu jest najprościej: <b>licznik × licznik</b> i <b>mianownik × mianownik</b>. Wspólny mianownik nie jest potrzebny.</p>
+        <div class="card stack"><div class="bigq" style="font-size:26px">${fmt('1/2 × 3/4 = 3/8')}</div>
+        ${fracBar(3, 4)}${fracBar(3, 8, 'var(--cyan)')}
+        <p class="mute" style="margin:0">„Połowa z trzech czwartych”: weź 3 kawałki z 4, a potem połowę z nich. Wychodzą 3 kawałki z 8.</p></div>` },
+    { html: `<h2>Dzielenie ułamków</h2><p class="mute">Pytanie: <b>ile razy</b> jeden mieści się w drugim? Ile ćwiartek pizzy jest w 2 pizzach? Osiem!</p>
+        <div class="card stack"><div class="bigq" style="font-size:26px">2 : ${fmt('1/4')} = 2 × ${fmt('4/1')} = 8</div>${fracBar(4, 4)}${fracBar(4, 4, 'var(--cyan)')}</div>
+        <div class="rule"><div class="k">⇅</div><div><b>Sposób:</b> odwróć drugi ułamek „do góry nogami” i pomnóż. ${fmt('3/4 : 1/2 = 3/4 × 2/1 = 6/4')}</div></div>` },
+    { html: `<h2>Na dziesiętny, sposób 1: rozszerz</h2><p class="mute">Rozszerz ułamek do mianownika <b>10, 100 lub 1000</b>. Ile zer w mianowniku, tyle cyfr po przecinku. Wybierz ułamek:</p>
+        <div class="row" style="justify-content:center" id="dsel">${['1/2', '3/4', '2/5', '7/20', '3/8'].map(f => `<button class="btn alt" data-f="${f}">${fmt(f)}</button>`).join('')}</div>
+        <div class="card" id="dout" style="margin-top:10px"></div>`,
+      init(el) {
+        const show = f => {
+          const [a, b] = f.split('/').map(Number), D = [10, 100, 1000].find(x => x % b === 0), m = D / b;
+          $('#dout', el).innerHTML = `<div class="bigq" style="font-size:26px">${fmt(`${a}/${b} = ${a * m}/${D}`)} = <span style="color:var(--lime)">${String(a / b).replace('.', ',')}</span></div>
+            <p class="mute" style="margin:0">${D} : ${b} = ${m}, więc licznik i mianownik mnożę przez ${m}. Mianownik ${D} → ${String(D).length - 1} ${D === 10 ? 'cyfra' : 'cyfry'} po przecinku.</p>`;
+        };
+        $$('#dsel button', el).forEach(b => b.onclick = () => { sfx.tap(); show(b.dataset.f); });
+        show('3/4');
+      } },
+    { html: `<h2>Na dziesiętny, sposób 2: podziel</h2><p class="mute">Kreska ułamkowa to znak dzielenia! ${fmt('3/8')} to po prostu 3 : 8.</p>
+        <div class="card stack"><div class="bigq" style="font-size:24px">3 : 8 = 0,375</div>
+        <p class="mute" style="margin:0">3 nie dzieli się przez 8, więc piszesz <b>0,</b> i dopisujesz zero: 30 : 8 = 3 (reszta 6) → 60 : 8 = 7 (reszta 4) → 40 : 8 = 5. Wynik: <b>0,375</b>.</p></div>
+        ${bitSay('Sposób 1 jest szybszy, gdy mianownik to 2, 4, 5, 8, 10, 20, 25 lub 50. Sposób 2 działa zawsze, np. ⅓ = 0,333…')}` },
+    { html: `<h2>Ściąga łowcy ułamków</h2><div class="stack">
+        <div class="rule"><div class="k">+ −</div><div>Najpierw <b>wspólny mianownik</b>, potem działanie na licznikach. ${fmt('1/2 + 1/4 = 2/4 + 1/4 = 3/4')}</div></div>
+        <div class="rule"><div class="k">×</div><div>Licznik × licznik, mianownik × mianownik. ${fmt('2/3 × 1/5 = 2/15')}</div></div>
+        <div class="rule"><div class="k">:</div><div>Odwróć drugi i pomnóż. ${fmt('1/2 : 1/4 = 1/2 × 4/1 = 4/2 = 2')}</div></div>
+        <div class="rule"><div class="k">z</div><div>${fmt('3/4')} z 20: 20 : 4 = 5, potem 5 × 3 = 15</div></div>
+        <div class="rule"><div class="k">0,</div><div>Rozszerz do 10/100/1000 albo podziel licznik przez mianownik.</div></div></div>` },
   ],
 };

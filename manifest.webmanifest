@@ -1,0 +1,17 @@
+{
+  "name": "Lisia Matma: Cyber Arena",
+  "short_name": "Lisia Matma",
+  "description": "Gra do nauki matematyki: walcz z cyber-potworami, rozwiązując zadania.",
+  "lang": "pl",
+  "start_url": "./#mapa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0820",
+  "theme_color": "#0d0820",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

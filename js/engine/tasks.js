@@ -121,7 +121,7 @@ function commQ(scale) {
 function sameAsQ() {
   const a = rnd(3, 12), b = rnd(3, 12);
   const op = pick(['+', '×']);
-  return one(big(`${a} ${op} ${b}`), choice('Które wyrażenie ma <b>zawsze</b> ten sam wynik?', `${b} ${op} ${a}`,
+  return one(big(`${a} ${op} ${b} to to samo co:`), choice('Wybierz zapis, który znaczy to samo.', `${b} ${op} ${a}`,
     [`${b} − ${a}`, `${a} : ${b}`, op === '+' ? `${a} × ${b}` : `${a} + ${b}`],
     op === '+' ? 'Przemienność: składniki można zamieniać miejscami.' : 'Przemienność: czynniki można zamieniać miejscami.'));
 }
@@ -181,8 +181,9 @@ function nwdQ(scale) {
   let x, y; do { x = rnd(1, scale < 1 ? 5 : 9); y = rnd(1, scale < 1 ? 5 : 9); } while (x === y || gcd(x, y) !== 1);
   const a = g * x, b = g * y;
   if (Math.random() < 0.5) {
-    return one(big(`NWD(${a}, ${b}) = ?`), keypad('Największy wspólny dzielnik?', g,
-      `Dzielniki obu liczb: największy wspólny to <b>${g}</b> (${a} = ${g}·${x}, ${b} = ${g}·${y}).`));
+    const dv = n => Array.from({ length: n }, (_, i) => i + 1).filter(d => n % d === 0).join(', ');
+    return one(big(`NWD(${a}, ${b}) = ?`), keypad('Największa liczba, przez którą dzielą się obie?', g,
+      `Dzielniki ${a}: ${dv(a)}. Dzielniki ${b}: ${dv(b)}. Największy wspólny: <b>${g}</b>.`));
   }
   const A = rnd(2, scale < 1 ? 6 : 10), B = rnd(2, scale < 1 ? 6 : 12);
   if (A === B) return nwdQ(scale);
@@ -190,8 +191,8 @@ function nwdQ(scale) {
   const story = Math.random() < 0.5
     ? `Lampka <span style="color:var(--pink)">różowa</span> miga co ${A} s, <span style="color:var(--cyan)">niebieska</span> co ${B} s. Po ilu sekundach mignie razem pierwszy raz?`
     : `NWW(${A}, ${B}) = ?`;
-  return one(big(story) + (L <= 40 ? rhythm(A, B, Math.min(40, L + Math.min(A, B))) : ''), keypad('Najmniejsza wspólna wielokrotność?', L,
-    `Wielokrotności ${A}: ${A}, ${2 * A}, ${3 * A}… Pierwsza, która jest też wielokrotnością ${B}, to <b>${L}</b>.`));
+  return one(big(story) + (L <= 40 ? rhythm(A, B, Math.min(40, L + Math.min(A, B))) : ''), keypad('Pierwsza liczba, do której dojdą obie?', L,
+    `Co ${A}: ${Array.from({ length: L / A }, (_, i) => A * (i + 1)).join(', ')}. Co ${B}: ${Array.from({ length: L / B }, (_, i) => B * (i + 1)).join(', ')}. Pierwsza wspólna: <b>${L}</b>.`));
 }
 
 // ---------------- Liczby ujemne ----------------
@@ -301,6 +302,89 @@ function fracOpsQ(scale) {
     `${a}/${b} = ${a * d / b}/${d}. Potem ${a * d / b}/${d} + ${c}/${d} = ${num}/${d}${g > 1 ? ` = ${ans} po skróceniu` : ''}.`));
 }
 
+// ---- Ułamki krok po kroku ----
+const fq = (n, d, cls = '') => `<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
+const Q = '<span class="qm">?</span>';
+const multiples = (n, upto) => Array.from({ length: Math.floor(upto / n) }, (_, i) => n * (i + 1)).join(', ');
+
+export function commonDenomTask(scale = 1) {
+  const maxL = scale < 1 ? 12 : scale > 1 ? 60 : 24;
+  for (;;) {
+    const b = rnd(2, scale > 1 ? 12 : 8), d = rnd(2, scale > 1 ? 12 : 8);
+    if (b === d) continue;
+    const L = lcm(b, d);
+    if (L > maxL || L === Math.max(b, d) && scale >= 1 && Math.random() < 0.4) continue;
+    const a = rnd(1, b - 1), c = rnd(1, d - 1);
+    const n1 = a * L / b, n2 = c * L / d;
+    const op = scale >= 1 && n1 > n2 && Math.random() < 0.5 ? '−' : '+';
+    const r = op === '+' ? n1 + n2 : n1 - n2;
+    const m1 = L / b, m2 = L / d;
+    const steps = [
+      keypad(`Krok 1: jaki jest <b>najmniejszy wspólny mianownik</b> dla ${b} i ${d}?`, L,
+        `Wypisz wielokrotności: ${b}: ${multiples(b, L)}. ${d}: ${multiples(d, L)}. Pierwsza wspólna to <b>${L}</b>.`),
+      keypad(`Krok 2: ${fq(a, b)} = ${fq('?', L)}. Jaki licznik?`, n1,
+        `${L} : ${b} = ${m1}, więc licznik też mnożysz przez ${m1}: ${a} × ${m1} = <b>${n1}</b>.`),
+      keypad(`Krok 3: ${fq(c, d)} = ${fq('?', L)}. Jaki licznik?`, n2,
+        `${L} : ${d} = ${m2}, więc ${c} × ${m2} = <b>${n2}</b>.`),
+      keypad(`Krok 4: ${fq(n1, L)} ${op} ${fq(n2, L)} = ${fq('?', L)}. Licznik wyniku?`, r,
+        `Mianowniki są już takie same, więc ${op === '+' ? 'dodajesz' : 'odejmujesz'} tylko liczniki: ${n1} ${op} ${n2} = <b>${r}</b>. Mianownik zostaje ${L}.`),
+    ];
+    return {
+      steps,
+      visual: k => {
+        const line2 = k >= 1 ? `${fq(k >= 2 ? n1 : '?', L)} ${op} ${fq(k >= 3 ? n2 : '?', L)} = ${fq(k >= 4 ? r : '?', L)}` : '';
+        return `<div class="bigq">${fq(a, b)} ${op} ${fq(c, d)}</div>${k >= 1 ? `<div class="bigq fstep">= ${line2}</div>` : `<div class="bigq fstep">= ${fq('?', Q)} ${op} ${fq('?', Q)}</div>`}`;
+      },
+    };
+  }
+}
+
+export function mulDivTask(scale = 1) {
+  const b = rnd(2, scale > 1 ? 9 : 6), d = rnd(2, scale > 1 ? 9 : 6);
+  const a = rnd(1, b - 1 || 1), c = rnd(1, d - 1 || 1);
+  const t = rnd(0, scale < 1 ? 1 : 2);
+  if (t === 0) {
+    return {
+      steps: [
+        keypad(`Mnożenie: licznik razy licznik. Ile to ${a} × ${c}?`, a * c, `Liczniki mnożysz przez siebie: ${a} × ${c} = <b>${a * c}</b>.`),
+        keypad(`Mianownik razy mianownik. Ile to ${b} × ${d}?`, b * d, `Mianowniki też mnożysz: ${b} × ${d} = <b>${b * d}</b>.`),
+      ],
+      visual: k => `<div class="bigq">${fq(a, b)} × ${fq(c, d)} = ${fq(k >= 1 ? a * c : '?', k >= 2 ? b * d : '?')}</div>`,
+    };
+  }
+  if (t === 1) {
+    const n = rnd(2, scale > 1 ? 9 : 5), q = rnd(2, scale > 1 ? 8 : 5);
+    return one(`<div class="bigq">${n} : ${fq(1, q)} = ?</div>`, keypad(`Ile razy ${fq(1, q)} mieści się w ${n}?`, n * q,
+      `W jednej całości mieści się ${q} kawałków po ${fq(1, q)}, więc w ${n} całościach: ${n} × ${q} = <b>${n * q}</b>.`));
+  }
+  return {
+    steps: [
+      choice(`Dzielenie zamieniasz na mnożenie przez <b>odwrotność</b>. Jak wygląda odwrotność ${c}/${d}?`, `${d}/${c}`, [`${c}/${d}`, `1/${d}`, `${d}/1`],
+        `Odwrotność to ułamek „do góry nogami”: ${c}/${d} → <b>${d}/${c}</b>.`),
+      keypad(`Teraz ${fq(a, b)} × ${fq(d, c)}. Licznik wyniku?`, a * d, `${a} × ${d} = <b>${a * d}</b>.`),
+      keypad('Mianownik wyniku?', b * c, `${b} × ${c} = <b>${b * c}</b>.`),
+    ],
+    visual: k => `<div class="bigq">${fq(a, b)} : ${fq(c, d)}</div><div class="bigq fstep">= ${fq(a, b)} × ${fq(k >= 1 ? d : '?', k >= 1 ? c : '?')} = ${fq(k >= 2 ? a * d : '?', k >= 3 ? b * c : '?')}</div>`,
+  };
+}
+
+// Zamiana na dziesiętny: rozszerzanie do 10/100/1000
+const TO_DEC = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [3, 10], [7, 10], [1, 20], [7, 20], [9, 20], [1, 25], [6, 25], [3, 50], [1, 8], [3, 8], [5, 8]];
+export function toDecimalTask(scale = 1) {
+  const pool = scale < 1 ? TO_DEC.slice(0, 9) : scale > 1 ? TO_DEC : TO_DEC.slice(0, 15);
+  const [a, b] = pick(pool);
+  const D = [10, 100, 1000].find(x => x % b === 0), m = D / b, n = a * m, v = dec(a / b);
+  return {
+    steps: [
+      keypad(`Krok 1: rozszerz do mianownika ${D}. ${fq(a, b)} = ${fq('?', D)}`, n,
+        `${D} : ${b} = ${m}, więc licznik też razy ${m}: ${a} × ${m} = <b>${n}</b>.`),
+      choice(`Krok 2: ${fq(n, D)} zapisz z przecinkiem.`, v, [dec(n / (D * 10)), dec(n / (D / 10)), `${a},${b}`],
+        `Mianownik ${D} ma ${String(D).length - 1} ${D === 10 ? 'zero' : 'zera'}, więc po przecinku są ${String(D).length - 1} ${D === 10 ? 'cyfra' : 'cyfry'}: <b>${v}</b>.`),
+    ],
+    visual: k => `<div class="bigq">${fq(a, b)} = ${fq(k >= 1 ? n : '?', D)} = ${k >= 2 ? v : '?'}</div>`,
+  };
+}
+
 // ---------------- Wartość wyrażenia (do bossa krainy) ----------------
 function exprValueQ(scale) {
   const t = E.generate(scale > 1 ? 'boss' : 'parens', scale);
@@ -337,7 +421,9 @@ export const GEN = {
   'ujemne.boss': mix(negAddQ, negMulQ, negSubNegQ, negCompareQ),
   'ulamki.see': mix(seeFracQ, seeFracQ, compareFracQ),
   'ulamki.simplify': mix(simplifyQ, simplifyQ, compareFracQ),
-  'ulamki.dec': decimalQ,
-  'ulamki.boss': mix(fracOpsQ, fracOpsQ, simplifyQ, decimalQ),
-  'neon.boss': mix(placeValueQ, roundQ, s => timesQ([6, 7, 8, 9], s, true), distQ, genMul, genDiv, exprValueQ, nwdQ, divRuleQ, negAddQ, negMulQ, fracOpsQ, simplifyQ, decimalQ),
+  'ulamki.common': mix(commonDenomTask, commonDenomTask, commonDenomTask, fracOpsQ),
+  'ulamki.muldiv': mulDivTask,
+  'ulamki.dec': mix(toDecimalTask, toDecimalTask, decimalQ),
+  'ulamki.boss': mix(commonDenomTask, commonDenomTask, mulDivTask, simplifyQ, toDecimalTask, fracOpsQ),
+  'neon.boss': mix(placeValueQ, roundQ, s => timesQ([6, 7, 8, 9], s, true), distQ, genMul, genDiv, exprValueQ, nwdQ, divRuleQ, negAddQ, negMulQ, commonDenomTask, mulDivTask, simplifyQ, toDecimalTask),
 };
