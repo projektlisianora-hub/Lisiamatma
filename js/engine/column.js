@@ -115,16 +115,20 @@ export function divTask(a, d) {
     qd.push({ q, pos: i });
     cur = rest;
   });
-  const n = ds.length;
+  const n = ds.length, R = a % d, Q = Math.floor(a / d);
+  if (R) steps.push({ q: `Cyfry się skończyły. Ile wynosi <b>reszta</b>?`, a: String(R), input: 'keypad',
+    hint: `Zostało ${R}, a ${R} < ${d}, więc dalej już nie dzielimy. Wynik: ${Q} reszty <b>${R}</b>. Sprawdzenie: ${d} · ${Q} + ${R} = ${a}.` });
+  const QN = qd.length;
   return {
     steps, title: `${a} : ${d}`,
     visual: k => {
       const top = Array(n).fill('');
       qd.forEach((x, j) => { if (j < k) top[x.pos] = x.q; else if (j === k) top[x.pos] = '?'; });
       const nt = notes[Math.min(k, notes.length - 1)];
-      const info = k < notes.length
+      const info = k < QN
         ? `<div class="divnote">Bierzemy <b>${nt.cur}</b>${k > 0 ? ` (reszta ${notes[k - 1].rest} i kolejna cyfra)` : ''}</div>`
-        : `<div class="divnote">Wynik: <b>${a / d}</b></div>`;
+        : k === QN && R ? `<div class="divnote">Została reszta: <b>?</b></div>`
+        : `<div class="divnote">Wynik: <b>${Q}${R ? ` r. ${R}` : ''}</b></div>`;
       const curPos = k < qd.length ? qd[k].pos : -1;
       return `<div class="divw"><div class="dq">${top.map((x, i) => `<span class="cc ${i === curPos ? 'cur' : ''}">${x}</span>`).join('')}<span class="cc"></span><span class="cc"></span></div>
         <div class="dd">${ds.map(x => `<span class="cc">${x}</span>`).join('')}<span class="cc">:</span><span class="cc">${d}</span></div>${info}</div>`;
@@ -158,5 +162,7 @@ export function genDiv(scale = 1) {
   const d = rnd(scale < 1 ? 2 : 3, scale > 1 ? 9 : 7);
   const ql = len(3, scale);
   const q = numLen(ql);
-  return divTask(q * d, d);
+  // na poziomie trudnym czasem z resztą
+  const r = scale > 1 && Math.random() < 0.5 ? rnd(1, d - 1) : 0;
+  return divTask(q * d + r, d);
 }

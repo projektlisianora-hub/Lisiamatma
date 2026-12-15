@@ -38,6 +38,42 @@ function squareSum(a, b) {
 // Siatka 10×10 do procentów
 const grid100 = p => `<div class="g100">${Array.from({ length: 100 }, (_, i) => `<i class="${i < p ? 'on' : ''}"></i>`).join('')}</div>`;
 
+
+// ---- Układy równań: kolorowe wyrazy, kroki i wykres ----
+const X = (t, c = '') => `<span class="tok tx ${c}">${t}</span>`;
+const Y = (t, c = '') => `<span class="tok ty ${c}">${t}</span>`;
+const N = (t, c = '') => `<span class="tok tn ${c}">${t}</span>`;
+const op = t => `<span class="tok top">${t}</span>`;
+const blk = (t, c = '') => `<span class="tok blk ${c}">${t}</span>`;
+const row = (toks, c = '') => `<div class="erow ${c}">${toks.join('')}</div>`;
+function stepper(el, id, steps) {
+  let k = 0;
+  const draw = () => {
+    // równania wyjściowe zostają na górze, żeby nie zgubić kontekstu
+    const head = k > 0 ? `<div class="ehead">${steps[0][1].join('')}</div>` : '';
+    $(`#${id}`, el).innerHTML = head + steps[k][1].join('');
+    $(`#${id}n`, el).innerHTML = steps[k][0];
+    $(`#${id}b`, el).style.display = k < steps.length - 1 ? '' : 'none';
+  };
+  $(`#${id}b`, el).onclick = () => { sfx.tap(); k++; draw(); };
+  $(`#${id}r`, el).onclick = () => { sfx.tap(); k = 0; draw(); };
+  draw();
+}
+function linesPlot() {
+  const S = 24, X0 = 30, Y0 = 270, P = (x, y) => [X0 + x * S, Y0 - y * S];
+  let g = '';
+  for (let i = 0; i <= 11; i++) { const [x1] = P(i, 0), [, y1] = P(0, i);
+    g += `<line x1="${x1}" x2="${x1}" y1="${Y0}" y2="${Y0 - 11 * S}" stroke="#ffffff12"/><line x1="${X0}" x2="${X0 + 11 * S}" y1="${y1}" y2="${y1}" stroke="#ffffff12"/>`;
+    if (i % 2 === 0) g += `<text x="${x1}" y="${Y0 + 16}" font-size="11" fill="var(--mute)" text-anchor="middle">${i}</text><text x="${X0 - 8}" y="${y1 + 4}" font-size="11" fill="var(--mute)" text-anchor="end">${i}</text>`; }
+  const L = (x1, y1, x2, y2, c) => { const [a, b] = P(x1, y1), [c2, d] = P(x2, y2); return `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${c}" stroke-width="3"/>`; };
+  const [px, py] = P(7, 3);
+  return `<svg class="vis" viewBox="0 0 310 290" style="max-width:340px" role="img" aria-label="Dwie proste przecinające się w punkcie (7, 3)">${g}
+    <line x1="${X0}" x2="${X0 + 11 * S}" y1="${Y0}" y2="${Y0}" stroke="var(--mute)" stroke-width="2"/><line x1="${X0}" x2="${X0}" y1="${Y0}" y2="${Y0 - 11 * S}" stroke="var(--mute)" stroke-width="2"/>
+    <text x="${X0 + 11 * S}" y="${Y0 - 6}" fill="var(--mute)" font-size="12">x</text><text x="${X0 + 6}" y="${Y0 - 11 * S + 10}" fill="var(--mute)" font-size="12">y</text>
+    ${L(0, 10, 10, 0, 'var(--pink)')}${L(4, 0, 11, 7, 'var(--cyan)')}
+    <circle cx="${px}" cy="${py}" r="8" fill="var(--lime)" style="filter:drop-shadow(0 0 6px var(--lime))"/><text x="${px + 12}" y="${py + 4}" fill="var(--lime)" font-weight="700">(7, 3)</text></svg>`;
+}
+
 export const TRAININGS3 = {
   wyrazenia: [
     { html: `${bitSay('Litera w matematyce to <b>pudełko na liczbę</b>. 3x znaczy „3 razy to, co jest w pudełku”. Zmieniaj x i patrz, co się dzieje.')}
@@ -106,10 +142,39 @@ export const TRAININGS3 = {
         ${card(`${bq('P = a · h / 2')}${bq('2P = a · h')}${bq('h = 2P / a')}`)}` },
   ],
   uklady: [
-    { html: `${bitSay('Układ równań to <b>dwie zagadki naraz</b>: szukasz pary liczb x i y, które pasują do obu równań.')}
-        <h2>Metoda przeciwnych współczynników</h2>${card(`${bq('x + y = 10')}${bq('x − y = 4')}<p class="mute" style="margin:0;text-align:center">Dodaj stronami: +y i −y się skracają</p>${bq('2x = 14 → x = 7')}${bq('7 + y = 10 → y = 3')}`)}` },
-    { html: `<h2>Metoda podstawiania</h2>${card(`${bq('y = 2x + 1')}${bq('x + y = 7')}<p class="mute" style="margin:0;text-align:center">Wstaw 2x + 1 za y w drugim równaniu</p>${bq('x + 2x + 1 = 7')}${bq('3x = 6 → x = 2,  y = 5')}`)}
-        ${bitSay('Na końcu zawsze sprawdź obie liczby w OBU równaniach.')}` },
+    { html: `${bitSay('Układ równań to <b>dwie zagadki naraz</b>. Szukasz jednej pary liczb (x, y), która pasuje do obu równań. Na rysunku każde równanie to prosta, a rozwiązanie to punkt, w którym się przecinają.')}
+        <div class="card">${linesPlot()}<p class="mute" style="text-align:center;margin:4px 0 0"><span style="color:var(--pink)">x + y = 10</span> i <span style="color:var(--cyan)">x − y = 4</span> przecinają się w punkcie <b style="color:var(--lime)">(7, 3)</b>: x = 7, y = 3.</p></div>` },
+    { html: `<h2>Metoda przeciwnych współczynników</h2><p class="mute">Klikaj „Następny krok”. Kolory: <span class="tx">x</span>, <span class="ty">y</span>, <span class="tn">liczby</span>.</p>
+        <div class="card"><div id="m1"></div><p class="dnote" id="m1n"></p><div class="row" style="justify-content:center"><button class="btn cyan" id="m1b">Następny krok</button><button class="btn alt" id="m1r">Od nowa</button></div></div>`,
+      init(el) { stepper(el, 'm1', [
+        ['Dwa równania jedno pod drugim.', [row([X('x'), op('+'), Y('y'), op('='), N('10')]), row([X('x'), op('−'), Y('y'), op('='), N('4')])]],
+        ['Szukamy wyrazów, które są <b>przeciwne</b>: +y i −y.', [row([X('x'), op('+'), Y('y', 'hot'), op('='), N('10')]), row([X('x'), op('−'), Y('y', 'hot'), op('='), N('4')])]],
+        ['Dodajemy równania stronami: lewa do lewej, prawa do prawej. +y i −y się <b>znoszą</b>.', [row([X('x'), op('+'), Y('y', 'gone'), op('='), N('10')]), row([X('x'), op('−'), Y('y', 'gone'), op('='), N('4')], 'plus'), row([X('2x'), op('='), N('14')], 'sum new')]],
+        ['Zostało równanie z jedną niewiadomą. Dzielimy przez 2.', [row([X('2x'), op('='), N('14')], 'sum'), row([X('x'), op('='), N('7')], 'new')]],
+        ['Wstawiamy x = 7 do dowolnego równania i liczymy y.', [row([N('7'), op('+'), Y('y'), op('='), N('10')]), row([Y('y'), op('='), N('3')], 'new win')]],
+      ]); } },
+    { html: `<h2>Gdy współczynniki nie są przeciwne</h2><p class="mute">Najpierw mnożymy całe równanie (obie strony!), żeby takie się stały.</p>
+        <div class="card"><div id="m2"></div><p class="dnote" id="m2n"></p><div class="row" style="justify-content:center"><button class="btn cyan" id="m2b">Następny krok</button><button class="btn alt" id="m2r">Od nowa</button></div></div>`,
+      init(el) { stepper(el, 'm2', [
+        ['Tutaj mamy 3y i −y. Nie są przeciwne.', [row([X('2x'), op('+'), Y('3y'), op('='), N('12')]), row([X('x'), op('−'), Y('y'), op('='), N('1')])]],
+        ['Mnożymy <b>całe</b> drugie równanie przez 3 (każdy wyraz!).', [row([X('2x'), op('+'), Y('3y'), op('='), N('12')]), row([X('3x'), op('−'), Y('3y', 'hot'), op('='), N('3')], 'new'), `<div class="eqtag">· 3</div>`]],
+        ['Teraz 3y i −3y są przeciwne. Dodajemy stronami.', [row([X('2x'), op('+'), Y('3y', 'gone'), op('='), N('12')]), row([X('3x'), op('−'), Y('3y', 'gone'), op('='), N('3')], 'plus'), row([X('5x'), op('='), N('15')], 'sum new')]],
+        ['Dzielimy przez 5.', [row([X('x'), op('='), N('3')], 'new')]],
+        ['Wstawiamy x = 3 do x − y = 1.', [row([N('3'), op('−'), Y('y'), op('='), N('1')]), row([Y('y'), op('='), N('2')], 'new win')]],
+      ]); } },
+    { html: `<h2>Metoda podstawiania</h2><p class="mute">Gdy jedno równanie mówi wprost, ile to jest y, wstawiamy ten <b>klocek</b> w miejsce y w drugim.</p>
+        <div class="card"><div id="m3"></div><p class="dnote" id="m3n"></p><div class="row" style="justify-content:center"><button class="btn cyan" id="m3b">Następny krok</button><button class="btn alt" id="m3r">Od nowa</button></div></div>`,
+      init(el) { stepper(el, 'm3', [
+        ['Pierwsze równanie mówi: y to to samo co <b>2x + 1</b>.', [row([Y('y'), op('='), blk('2x + 1')]), row([X('x'), op('+'), Y('y', 'hot'), op('='), N('7')])]],
+        ['Klocek wskakuje w miejsce y.', [row([Y('y'), op('='), blk('2x + 1')]), row([X('x'), op('+'), blk('(2x + 1)', 'fly'), op('='), N('7')], 'new')]],
+        ['Teraz jest tylko x. Porządkujemy: x + 2x = 3x.', [row([X('3x'), op('+'), N('1'), op('='), N('7')], 'new')]],
+        ['Odejmujemy 1 i dzielimy przez 3.', [row([X('3x'), op('='), N('6')]), row([X('x'), op('='), N('2')], 'new')]],
+        ['Wracamy do klocka: y = 2 · 2 + 1.', [row([Y('y'), op('='), N('2 · 2 + 1'), op('='), N('5')], 'new win')]],
+      ]); } },
+    { html: `<h2>Którą metodę wybrać?</h2><div class="stack">
+        ${rule('±', '<b>Przeciwne współczynniki</b>: gdy przy x lub y stoją liczby przeciwne (y i −y) albo łatwo je takimi zrobić mnożeniem.')}
+        ${rule('→', '<b>Podstawianie</b>: gdy jedno równanie ma już samo y = … albo x = …')}
+        ${rule('✓', 'Na koniec zawsze wstaw obie liczby do <b>obu</b> równań i sprawdź.')}</div>` },
   ],
   procenty: [
     { html: `${bitSay('Procent to <b>setna część</b>. 1% to 1 kratka ze 100. Przesuwaj i patrz.')}

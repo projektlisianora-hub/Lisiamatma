@@ -96,6 +96,39 @@ export const TRAININGS = {
       } },
   ],
   // ------------------------------------------------------------
+  reszta: [
+    { html: `${bitSay('Nie każde dzielenie wychodzi „równo”. Gdy coś zostaje, to jest <b>reszta</b>. Podziel cukierki na równe grupy i zobacz, ile zostaje.')}
+        <div class="card"><div class="steppers"><div class="stp"><button data-d="n-" aria-label="mniej cukierków">−</button><b>cukierki</b><button data-d="n+" aria-label="więcej cukierków">+</button></div>
+        <div class="stp"><button data-d="d-" aria-label="mniejsze grupy">−</button><b>w grupie</b><button data-d="d+" aria-label="większe grupy">+</button></div></div>
+        <div id="rv"></div></div>`,
+      init(el) {
+        let n = 17, d = 5;
+        const draw = () => {
+          const q = Math.floor(n / d), r = n % d;
+          $('#rv', el).innerHTML = `<div class="dotgrp">${Array.from({ length: q }, () => `<span class="grp">${'<i></i>'.repeat(d)}</span>`).join('')}${r ? `<span class="grp rest">${'<i></i>'.repeat(r)}</span>` : ''}</div>
+            <div class="bigq">${n} : ${d} = ${q}${r ? ` <span style="color:var(--pink)">r. ${r}</span>` : ''}</div>
+            <p class="mute" style="text-align:center;margin:0">${q} pełnych grup po ${d}${r ? `, a <b style="color:var(--pink)">${r}</b> zostaje (to za mało na kolejną grupę)` : ', nic nie zostaje'}.</p>`;
+        };
+        $$('[data-d]', el).forEach(b => b.onclick = () => {
+          const k = b.dataset.d; sfx.tap();
+          if (k === 'n+') n = Math.min(40, n + 1); if (k === 'n-') n = Math.max(1, n - 1);
+          if (k === 'd+') d = Math.min(9, d + 1); if (k === 'd-') d = Math.max(2, d - 1);
+          draw();
+        });
+        draw();
+      } },
+    { html: `<h2>Zapis i sprawdzenie</h2><div class="card stack"><div class="bigq">17 : 5 = 3 r. 2</div>
+        <p class="mute" style="margin:0;text-align:center">Czytamy: „17 podzielić przez 5 to 3, reszty 2”.</p></div>
+        <div class="stack"><div class="rule"><div class="k">1</div><div>Szukasz największej liczby z tabliczki dzielnika, która nie przekracza dzielnej: 5 · 3 = 15 (bo 5 · 4 = 20 to za dużo).</div></div>
+        <div class="rule"><div class="k">2</div><div>Odejmujesz: 17 − 15 = <b>2</b>. To reszta.</div></div>
+        <div class="rule"><div class="k">✓</div><div>Sprawdzenie: 5 · 3 + 2 = 17.</div></div></div>
+        ${bitSay('Złota zasada: reszta jest zawsze <b>mniejsza od dzielnika</b>. Jeśli wyszła większa, to znaczy, że zmieściłaby się jeszcze jedna grupa.', 'warn')}` },
+    { html: `<h2>Reszta w życiu: w górę czy w dół?</h2><div class="stack">
+        <div class="rule"><div class="k">↑</div><div><b>27 osób, auto mieści 4.</b> 27 : 4 = 6 r. 3. Te 3 osoby też muszą jechać, więc potrzeba <b>7 aut</b>.</div></div>
+        <div class="rule"><div class="k">↓</div><div><b>40 cukierków, paczki po 6.</b> 40 : 6 = 6 r. 4. Pełnych paczek jest <b>6</b>, a 4 cukierki zostają.</div></div></div>
+        ${bitSay('Zawsze zastanów się, o co pyta zadanie: o pełne grupy czy o miejsce dla wszystkich?')}` },
+  ],
+  // ------------------------------------------------------------
   prawa: [
     { html: `${bitSay('Trzy prawa działań to Twoje <b>kody do liczenia w pamięci</b>. Zawodowcy używają ich cały czas.')}
         <h2>Przemienność</h2><p class="mute">Kolejność składników i czynników nie zmienia wyniku.</p>

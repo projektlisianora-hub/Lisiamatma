@@ -162,6 +162,20 @@ function formulaNumQ(scale) {
 // =========== Układy równań ===========
 export function systemTask(scale = 1) {
   const x = rnd(scale > 1 ? -6 : 1, 9), y = rnd(scale > 1 ? -6 : 1, 9);
+  if (scale >= 1 && Math.random() < 0.35) {
+    // najpierw pomnóż drugie równanie, żeby współczynniki przy y były przeciwne
+    const a = rnd(1, 3), b = rnd(2, 4), s1 = a * x + b * y, d = x - y;
+    const L = [`${xs(a)} + ${b}y = ${signed(s1)}`, `x − y = ${signed(d)}`];
+    return {
+      steps: [
+        choice(`Krok 1: przy y stoją ${b} i −1. Jak zrobić z nich liczby przeciwne?`, `pomnożyć drugie równanie przez ${b}`, [`pomnożyć pierwsze równanie przez ${b}`, 'od razu dodać równania', `podzielić drugie równanie przez ${b}`],
+          `Mnożysz <b>całe</b> drugie równanie przez ${b}: ${b}x − ${b}y = ${signed(b * d)}. Teraz ${b}y i −${b}y się zniosą.`),
+        keypad(`Krok 2: po dodaniu ${xs(a + b)} = ${signed(s1 + b * d)}. Ile wynosi x?`, signed(x), `${signed(s1 + b * d)} : ${a + b} = <b>${signed(x)}</b>.`, true),
+        keypad(`Krok 3: wstaw x = ${signed(x)} do x − y = ${signed(d)}. Ile wynosi y?`, signed(y), `${signed(x)} − y = ${signed(d)}, więc y = <b>${signed(y)}</b>.`, true),
+      ],
+      visual: k => `<div class="eqs sys"><div class="eqline">${L[0]}</div><div class="eqline">${k >= 1 ? `${b}x − ${b}y = ${signed(b * d)}` : L[1]}</div>${k >= 1 ? `<div class="eqline">${xs(a + b)} = ${signed(s1 + b * d)}</div>` : ''}${k >= 2 ? `<div class="eqline">x = ${signed(x)}</div>` : ''}${k >= 3 ? `<div class="eqline" style="color:var(--lime)">y = ${signed(y)}</div>` : ''}</div>`,
+    };
+  }
   if (Math.random() < 0.5) {
     const s = x + y, d = x - y;
     const L = [`x + y = ${signed(s)}`, `x − y = ${signed(d)}`];

@@ -12,6 +12,10 @@ export const MONSTERS = {
   dziewiatek: M('Dziewiątek', 'Dziewiątron', 'Razy 3, 4, 9', '#ff3df2', '#5b1bff', 'diamond', '×9', 3, 'Zna sztuczkę: razy 9 to razy 10 minus raz. Ty też już znasz.'),
   siodmak: M('Siódmak', 'Siódmakus', 'Razy 6, 7, 8', '#ff2e5b', '#7a0f3a', 'hex', '×7', 2, 'Najtrudniejsze fakty tabliczki to jego twierdza. 7 × 8 = 56, zapamiętaj!'),
   tabliczor: M('Tabliczor', 'Tabliczor Omega', 'BOSS', '#ffb02e', '#ff2e5b', 'boss', '10×', 4, 'Zbudowany ze stu pól tabliczki mnożenia. Atakuje też dzieleniem.'),
+  // Dzielenie z resztą
+  resztak: M('Resztak', 'Resztak Max', 'Dzielenie z resztą', '#ff9a3d', '#7a1bff', 'orb', 'r.', 2, 'Zawsze coś mu zostaje. Kolekcjonuje reszty i pilnuje, żeby były mniejsze od dzielnika.'),
+  paczkarz: M('Paczkarz', 'Paczkarz Pro', 'Reszta w życiu', '#2effc8', '#2b3cff', 'square', '⊞', 2, 'Pakuje wszystko do paczek. Myli tych, którzy zapominają o ostatnim aucie.'),
+  resztozaur: M('Resztozaur', 'Resztozaur Rex', 'BOSS', '#ff3df2', '#ffb02e', 'boss', '÷r', 4, 'Boss dzielenia z resztą. Dzieli wszystko, a resztę zjada.'),
   // Prawa działań
   zamieniak: M('Zamieniak', 'Zamieniak Turbo', 'Przemienność', '#ff9a3d', '#c22b6b', 'diamond', '⇄', 2, 'Zamienia czynniki miejscami. Wynik i tak się nie zmienia, co go strasznie złości.'),
   rozdzielak: M('Rozdzielak', 'Rozdzielator', 'Rozdzielność', '#2effc8', '#0f6f9a', 'hex', 'a()', 2, 'Rozbija mnożenie na dwa łatwiejsze kawałki. 7 × 13 to dla niego 70 + 21.'),
@@ -87,7 +91,7 @@ export const MONSTERS = {
   neonator: M('Neonator', 'Neonator Ultimate', 'STRAŻNIK KRAINY', '#ff3df2', '#33f0ff', 'boss', 'NC', 4, 'Strażnik Neon City. Zna każdą sztuczkę z całej krainy i walczy wszystkimi naraz.'),
 };
 
-export const DEX_ORDER = ['cyfrowiec', 'rozkladak', 'megabajt', 'podwajacz', 'dziewiatek', 'siodmak', 'tabliczor',
+export const DEX_ORDER = ['cyfrowiec', 'rozkladak', 'megabajt', 'podwajacz', 'dziewiatek', 'siodmak', 'tabliczor', 'resztak', 'paczkarz', 'resztozaur',
   'zamieniak', 'rozdzielak', 'prawodawca', 'sumator', 'odejmak', 'mnozyciel', 'dzielniak',
   'mnozak', 'lewoskret', 'nawiasor', 'nawiasaurus', 'cechak', 'pierwszak', 'wspolniak',
   'minusik', 'znakowiec', 'mrozik', 'kawalek', 'skracacz', 'mianowiec', 'odwracacz', 'dziesietniak', 'ulamkorn', 'neonator',
@@ -119,6 +123,10 @@ export const REGIONS = [
         Q('m2', 'dziewiatek', 'tabliczka.mid', 8, { tip: 'Razy 9 = razy 10 minus raz. Razy 4 = podwój dwa razy.' }),
         Q('m3', 'siodmak', 'tabliczka.hard', 8, { tip: 'Razy 6 = razy 5 plus raz. Razy 7 = razy 5 plus razy 2. Razy 8 = podwój trzy razy.' }),
         Q('boss', 'tabliczor', 'tabliczka.boss', 10, { boss: true, badge: 'tabliczka', tip: 'Dzielenie sprawdzaj mnożeniem: 56 : 7 = 8, bo 7 × 8 = 56.' })] },
+      { id: 'reszta', lvl: 'kl. 3–4', life: 'Ile aut na wycieczkę, ile pełnych paczek, ile zostanie cukierków dla Ciebie.', name: 'Dzielenie z resztą', stages: [T,
+        Q('m1', 'resztak', 'reszta.m1', 6, { tip: 'Szukasz największej wielokrotności dzielnika, która się mieści. Reszta zawsze jest mniejsza od dzielnika.' }),
+        Q('m2', 'paczkarz', 'reszta.m2', 6, { tip: 'W zadaniach z życia zastanów się: czy reszta też potrzebuje miejsca (auto, ławka)? Wtedy dodaj 1.' }),
+        Q('boss', 'resztozaur', 'reszta.boss', 8, { boss: true, tip: 'Sprawdzaj: dzielnik · wynik + reszta = dzielna.' })] },
       { id: 'prawa', lvl: 'kl. 4–5', life: 'Liczenie w pamięci w sklepie: 25 × 4 to od razu 100.', name: 'Prawa działań', stages: [T,
         Q('m1', 'zamieniak', 'prawa.comm', 6, { tip: 'Szukaj par, które dają 10, 100 albo 1000, i policz je najpierw.' }),
         Q('m2', 'rozdzielak', 'prawa.dist', 6, { tip: 'Rozbij liczbę na dziesiątki i jedności: 7 × 13 = 7 × 10 + 7 × 3.' }),

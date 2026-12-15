@@ -26,6 +26,10 @@
 - Cel poboczny: opieka nad lisem (radość, bystrość, chytrość, 0–100%). Start 40%, spadek 4% za każdy dzień bez ćwiczeń, prezent +4% za każdą powtórkę wygranej walki, limit +10% na cechę dziennie (ok. 10 dni po 15 min do 80%).
 - Chronometr (`#kapsula`): powrót do 2026 wymaga pokonania Strażników WSZYSTKICH krain (także przyszłych) i cech lisa ≥ 80%. Po zakończeniu gra działa dalej jako „Wspomnienia z przygody”.
 
+## Aktualizacja 15.12.2026 (5)
+- Poprawka 9: układy równań pokazane graficznie (proste na wykresie, animowane metody: przeciwne współczynniki, mnożenie równania, podstawianie „klockiem”) + zadania „najpierw pomnóż”.
+- Poprawka 10: nowa lekcja „Dzielenie z resztą” w Neon City (kropki w grupach, zapis r., zadania z życia) + reszta w dzieleniu pisemnym na poziomie Trudnym.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

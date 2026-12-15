@@ -106,6 +106,35 @@ function timesQ(set, scale, allowDiv = false) {
   return one(big(`${x} × ${y} = ?`) + vis, keypad('Wpisz wynik.', x * y, TIP[f](a) + (x !== f ? ` (A ${x} × ${y} to to samo co ${y} × ${x}.)` : '')));
 }
 
+// ---------------- Dzielenie z resztą ----------------
+function dots(n, d) {
+  const q = Math.floor(n / d), r = n % d;
+  const g = Array.from({ length: q }, () => `<span class="grp">${'<i></i>'.repeat(d)}</span>`).join('');
+  return `<div class="dotgrp">${g}${r ? `<span class="grp rest">${'<i></i>'.repeat(r)}</span>` : ''}</div>`;
+}
+export function remDivTask(scale = 1) {
+  const d = rnd(2, scale < 1 ? 5 : 9), q = rnd(scale < 1 ? 1 : 2, scale > 1 ? 12 : 9), r = rnd(1, d - 1);
+  const n = d * q + r;
+  const vis = scale < 1 && n <= 30;
+  return {
+    steps: [
+      keypad(`Ile razy <b>${d}</b> mieści się w <b>${n}</b>? (wynik)`, q, `${d} · ${q} = ${d * q}, a ${d} · ${q + 1} = ${d * (q + 1)} to już więcej niż ${n}. Wynik: <b>${q}</b>.`),
+      keypad('Ile zostaje? (reszta)', r, `${n} − ${d * q} = <b>${r}</b>. Reszta musi być mniejsza niż ${d}. Sprawdzenie: ${d} · ${q} + ${r} = ${n}.`),
+    ],
+    visual: k => `<div class="bigq">${n} : ${d} = ${k >= 1 ? q : '?'} r. ${k >= 2 ? r : '?'}</div>${vis ? dots(n, d) : ''}`,
+  };
+}
+function remStoryQ(scale) {
+  const t = rnd(0, 2);
+  if (t === 0) { const c = rnd(3, 6), p = c * rnd(3, 9) + rnd(1, c - 1); const a = Math.ceil(p / c);
+    return one(big(`${p} osób jedzie na wycieczkę. Do jednego auta wsiada ${c} osób.`), keypad('Ile aut potrzeba?', a, `${p} : ${c} = ${Math.floor(p / c)} r. ${p % c}. Pozostałe ${p % c} osób też musi jechać, więc potrzeba jeszcze jednego auta: <b>${a}</b>.`)); }
+  if (t === 1) { const c = rnd(4, 8), n = c * rnd(3, 9) + rnd(1, c - 1);
+    return one(big(`Masz ${n} cukierków. Pakujesz po ${c} do paczki.`), keypad('Ile pełnych paczek zrobisz?', Math.floor(n / c), `${n} : ${c} = ${Math.floor(n / c)} r. ${n % c}. Pełnych paczek: <b>${Math.floor(n / c)}</b> (zostaje ${n % c} cukierków).`)); }
+  const d = rnd(3, 9), q = rnd(3, 9), r = rnd(1, d - 1), n = d * q + r;
+  return one(big(`${n} : ${d} = ?`), choice('Który zapis jest poprawny?', `${q} r. ${r}`, [`${q - 1} r. ${r + d}`, `${q + 1} r. ${r}`, `${q} r. ${r + 1}`],
+    `${d} · ${q} = ${d * q}, ${n} − ${d * q} = ${r}. Uwaga: „${q - 1} r. ${r + d}” to błąd, bo reszta ${r + d} jest większa niż dzielnik ${d}.`));
+}
+
 // ---------------- Prawa działań ----------------
 function commQ(scale) {
   if (Math.random() < 0.5) {
@@ -406,6 +435,9 @@ export const GEN = {
   'tabliczka.mid': s => timesQ([3, 4, 9], s),
   'tabliczka.hard': s => timesQ([6, 7, 8], s),
   'tabliczka.boss': s => timesQ([2, 3, 4, 5, 6, 7, 8, 9], s, true),
+  'reszta.m1': remDivTask,
+  'reszta.m2': mix(remDivTask, remStoryQ, remStoryQ),
+  'reszta.boss': mix(remDivTask, remDivTask, remStoryQ),
   'prawa.comm': mix(commQ, commQ, sameAsQ),
   'prawa.dist': distQ,
   'prawa.boss': mix(commQ, distQ, sameAsQ),
@@ -425,5 +457,5 @@ export const GEN = {
   'ulamki.muldiv': mulDivTask,
   'ulamki.dec': mix(toDecimalTask, toDecimalTask, decimalQ),
   'ulamki.boss': mix(commonDenomTask, commonDenomTask, mulDivTask, simplifyQ, toDecimalTask, fracOpsQ),
-  'neon.boss': mix(placeValueQ, roundQ, s => timesQ([6, 7, 8, 9], s, true), distQ, genMul, genDiv, exprValueQ, nwdQ, divRuleQ, negAddQ, negMulQ, commonDenomTask, mulDivTask, simplifyQ, toDecimalTask),
+  'neon.boss': mix(placeValueQ, roundQ, remDivTask, s => timesQ([6, 7, 8, 9], s, true), distQ, genMul, genDiv, exprValueQ, nwdQ, divRuleQ, negAddQ, negMulQ, commonDenomTask, mulDivTask, simplifyQ, toDecimalTask),
 };
