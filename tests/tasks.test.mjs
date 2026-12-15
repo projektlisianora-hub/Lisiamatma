@@ -1,4 +1,4 @@
-import { GEN } from '../js/engine/tasks.js';
+import { ALL_GEN as GEN } from '../js/engine/registry.js';
 import assert from 'node:assert';
 for (const [k, g] of Object.entries(GEN)) for (const s of [0.6, 1, 1.6]) {
   for (let i = 0; i < 300; i++) {

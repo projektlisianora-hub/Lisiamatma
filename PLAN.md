@@ -10,13 +10,17 @@
 - Lis gracza: własne imię (wszędzie), 4 etapy wzrostu wg poziomu, nagroda 1 z 3 za każdy awans, 25 przedmiotów wyglądu, garderoba w Profilu.
 - Ikona i manifest: grę można dodać do ekranu głównego telefonu.
 
+## Aktualizacja 15.12.2026 (2)
+- Mapa wielu krain z zakładkami; krainy odblokowuje Strażnik poprzedniej krainy (poprawka 6: zamiast „zablokowana” widać warunek lub „w budowie”).
+- Historie lisa przed każdą krainą + „W życiu:” na początku każdej lekcji; etykiety poziomu nauczania (klasa).
+- Kraina 2 **Archiwum Pojęć**: nazwy w działaniach, zbiory liczb, symbole i przedziały, wartość bezwzględna + Strażnik Archiwista.
+- Kraina 3 **Wieże Potęg**: potęgi, działania na potęgach, wykładnik ujemny i notacja wykładnicza, pierwiastki, działania na pierwiastkach, wykładnik wymierny, logarytmy + Strażnik Potęgon.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
 
-## Następne kroki
-1. Poprawki po testach krainy 1.
-2. Kraina 2 **Wieże Potęg**: potęgi, notacja wykładnicza, pierwiastki.
-3. Kraina 3 **Labirynt Równań**: wyrażenia algebraiczne, równania, przekształcanie wzorów.
-4. Kraina 4 **Bazar Procentów**: procenty i proporcje.
-5. Dalej: liceum i studia (funkcje, geometria, trygonometria, analiza…).
+## Następne kroki (kolejność zgodna z podstawą programową LO: liczby rzeczywiste → wyrażenia → równania i nierówności → funkcje → trygonometria)
+1. Kraina 4 **Labirynt Równań**: wyrażenia algebraiczne, wzory skróconego mnożenia, równania liniowe, nierówności liniowe, przekształcanie wzorów, układy równań, procenty i proporcje. Nowa mechanika: rozwiązywanie równań przez wybór przekształcenia.
+2. Kraina 5 **Miasto Funkcji**: pojęcie funkcji (argument, wartość, dziedzina, zbiór wartości, miejsca zerowe, monotoniczność), funkcja liniowa, kwadratowa (+ równania i nierówności kwadratowe), wymierna, wykładnicza i logarytmiczna, trygonometria. Nowa mechanika: wykresy z suwakami.
+3. Dalej: ciągi, geometria (planimetria, analityczna, stereometria), rachunek prawdopodobieństwa i statystyka, potem studia (granice, pochodne, całki, macierze).

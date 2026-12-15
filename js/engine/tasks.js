@@ -5,23 +5,23 @@ import * as E from './expr.js';
 import { dotArray, numberLine, fracBar, fracPie, areaModel, rhythm, spaced, signed } from '../visuals.js';
 
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+export const pick = a => a[Math.floor(Math.random() * a.length)];
+export const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 export const lcm = (a, b) => a / gcd(a, b) * b;
-const dec = x => String(+x.toFixed(3)).replace('.', ',');
+export const dec = x => String(+x.toFixed(3)).replace('.', ',');
 
 // Krok z odpowiedziami do wyboru (4 różne).
-function choice(q, a, wrong, hint) {
+export function choice(q, a, wrong, hint) {
   const set = [String(a)];
   for (const w of wrong) { const s = String(w); if (!set.includes(s) && set.length < 4) set.push(s); }
   let k = 1;
   while (set.length < 4) { const s = String(Number.isFinite(+a) ? +a + k * 7 : a + k); if (!set.includes(s)) set.push(s); k++; }
   return { q, a: String(a), input: 'choice', choices: shuffle(set), hint };
 }
-const keypad = (q, a, hint, neg = false) => ({ q, a: String(a), input: 'keypad', neg, hint });
-const big = html => `<div class="bigq">${html}</div>`;
-const one = (visual, step) => ({ visual, steps: [step] });
+export const keypad = (q, a, hint, neg = false) => ({ q, a: String(a), input: 'keypad', neg, hint });
+export const big = html => `<div class="bigq">${html}</div>`;
+export const one = (visual, step) => ({ visual, steps: [step] });
 
 // ---------------- Liczby i system dziesiątkowy ----------------
 const PL = ['jedności', 'dziesiątek', 'setek', 'tysięcy', 'dziesiątek tysięcy', 'setek tysięcy', 'milionów'];
@@ -303,7 +303,7 @@ function fracOpsQ(scale) {
 }
 
 // ---- Ułamki krok po kroku ----
-const fq = (n, d, cls = '') => `<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
+export const fq = (n, d, cls = '') => `<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
 const Q = '<span class="qm">?</span>';
 const multiples = (n, upto) => Array.from({ length: Math.floor(upto / n) }, (_, i) => n * (i + 1)).join(', ');
 

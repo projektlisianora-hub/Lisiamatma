@@ -2,7 +2,10 @@
 
 // Ułamek „a/b” -> piętrowy zapis. Inne teksty bez zmian.
 export function fmt(s) {
-  return String(s).replace(/(−?\d+)\/(\d+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+  return String(s)
+    .replace(/\^\((−?\d+)\/(\d+)\)/g, '<sup>$1\u2044$2</sup>')
+    .replace(/\^(−?\d+|[a-z])/g, '<sup>$1</sup>')
+    .replace(/(−?\d+)\/(\d+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
 }
 
 // Liczba z odstępami co 3 cyfry: 12 345

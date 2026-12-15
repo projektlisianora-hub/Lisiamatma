@@ -11,6 +11,7 @@ const fresh = () => ({
   dex: {},             // 'mnozak' -> { wins }
   badges: {},          // id -> data zdobycia
   settings: { sound: true },
+  seen: {},
   fox: freshFox(),
 });
 const freshFox = () => ({ v: 1, name: '', owned: [], eq: {}, pending: 0, offer: null });
@@ -89,6 +90,8 @@ export const BADGES = {
   boss1: { name: 'Pogromca Nawiasaurusa', desc: 'Pokonaj bossa kolejności działań' },
   tabliczka: { name: 'Mistrz tabliczki', desc: 'Pokonaj Tabliczora' },
   neon: { name: 'Odznaka Neon City', desc: 'Pokonaj Strażnika krainy Neon City' },
+  archiwum: { name: 'Odznaka Archiwum', desc: 'Pokonaj Strażnika Archiwum Pojęć' },
+  wieze: { name: 'Odznaka Wież', desc: 'Pokonaj Strażnika Wież Potęg' },
   ewolucja: { name: 'Ewolucja', desc: 'Doprowadź potwora do ewolucji' },
   seria3: { name: 'Płomień', desc: 'Ucz się 3 dni z rzędu' },
 };

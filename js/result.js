@@ -1,5 +1,5 @@
 // Wspólny ekran końca walki (wygrana / przegrana) dla wszystkich typów walk.
-import { MONSTERS } from './content/world.js';
+import { MONSTERS, REGIONS } from './content/world.js';
 import { monsterSVG } from './art.js';
 import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName } from './state.js';
 import { sfx } from './sound.js';
@@ -33,7 +33,7 @@ export function winScreen(view, r) {
     ${evoNow ? `<div class="newbadge">Ewolucja! <b>${m.name}</b> zmienia się w <b>${m.evo}</b>!</div>` : ''}
     ${lvlUp ? `<div class="newbadge">Awans! Poziom <b>${lvl}</b> · ${rankOf(lvl)}</div>` : ''}
     ${nb.map(id => `<div class="newbadge">Nowa odznaka: <b>${BADGES[id].name}</b> · ${BADGES[id].desc}</div>`).join('')}
-    ${stage.finale ? `<div class="newbadge">Kraina <b>Neon City</b> zamknięta! Kolejne krainy już się budują.</div>` : ''}
+    ${stage.finale ? `<div class="newbadge">Kraina <b>${REGIONS.find(x => (x.lessons || []).includes(lesson))?.name || ''}</b> zamknięta! Następna kraina odblokowana.</div>` : ''}
     <div class="stats">
       <div><b>+${xp}</b><span>XP</span></div>
       <div><b>${r.maxCombo}</b><span>najdłuższe combo</span></div>

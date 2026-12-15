@@ -1,5 +1,5 @@
 // Walka z zadaniami (wybór odpowiedzi lub klawiatura). Każdy poprawny krok = cios w potwora.
-import { GEN } from './engine/tasks.js';
+import { ALL_GEN as GEN } from './engine/registry.js';
 import { MONSTERS } from './content/world.js';
 import { monsterSVG } from './art.js';
 import { S, giveBadge, diff } from './state.js';

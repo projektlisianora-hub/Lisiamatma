@@ -2,6 +2,7 @@
 import { SHOW } from './engine/expr.js';
 import { foxSVG } from './art.js';
 import { foxLook } from './state.js';
+import { fmt } from './visuals.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,7 +21,7 @@ export function exprHTML(tokens, o = {}) {
 }
 
 export function bitSay(text, kind = '', mood = 'ok') {
-  return `<div class="bit">${foxSVG(52, mood, foxLook())}<div class="bubble ${kind}">${text}</div></div>`;
+  return `<div class="bit">${foxSVG(52, mood, foxLook())}<div class="bubble ${kind}">${fmt(text)}</div></div>`;
 }
 
 export function starsHTML(n, max = 3) {

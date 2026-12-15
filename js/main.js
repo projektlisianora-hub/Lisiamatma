@@ -136,13 +136,67 @@ const SKYLINE = `<svg viewBox="0 0 400 170" aria-hidden="true">
   <path d="M0 168 H400" stroke="#33f0ff" stroke-width="2"/>
 </svg>`;
 
+// ---- krainy ----
+const regIdx = r => REGIONS.indexOf(r);
+function regionUnlocked(r) {
+  if (r.soon || !r.lessons) return false;
+  const i = regIdx(r);
+  if (i === 0) return true;
+  const prev = REGIONS[i - 1], fin = prev.lessons?.find(l => l.final);
+  return !!fin && stage(fin.id, 'boss').wins > 0;
+}
+function lockText(r) {
+  if (r.soon || !r.lessons) return 'w budowie';
+  const prev = REGIONS[regIdx(r) - 1];
+  return `pokonaj Strażnika krainy ${prev.name}`;
+}
+function curRegion() {
+  const r = REGIONS.find(x => x.id === S.settings.region);
+  return r && regionUnlocked(r) ? r : REGIONS[0];
+}
+
+function story(r) {
+  let k = 0;
+  const n = r.story.length;
+  const draw = () => {
+    const last = k === n;
+    view.innerHTML = `<div class="storyv" style="--rc:${r.color}">
+      <div class="skyline">${skyline(r.color)}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
+      <div class="foxstory">${foxSVG(150, last ? 'wow' : 'ok', foxLook())}</div>
+      ${last
+        ? bitSay(`Po co to wszystko? W życiu przyda Ci się do:<div class="chips lifechips">${r.life.map(x => `<span>${x}</span>`).join('')}</div>`, 'good', 'wow')
+        : bitSay(r.story[k])}
+      <div class="dots" style="margin:14px 0">${Array.from({ length: n + 1 }, (_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="row" style="flex-wrap:nowrap">${k > 0 ? '<button class="btn alt" id="sp" aria-label="Wstecz">←</button>' : ''}
+        <button class="btn wide" id="sn">${last ? 'Do dzieła!' : 'Dalej'}</button></div></div>`;
+    if (k > 0) $('#sp').onclick = () => { k--; draw(); };
+    $('#sn').onclick = () => {
+      sfx.tap();
+      if (!last) { k++; draw(); return; }
+      S.seen[r.id] = true; S.settings.region = r.id; save();
+      location.hash = 'mapa'; route();
+    };
+  };
+  draw();
+}
+
+function skyline(color) { return SKYLINE.replaceAll('#ff3df2', color); }
+
 function map() {
-  const r = REGIONS[0];
+  const r = curRegion();
+  if (!S.seen[r.id] && r.story) return story(r);
   view.innerHTML = `
-    <div class="skyline">${SKYLINE}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
-    ${S.nick ? `<p class="mute" style="margin:14px 0 0"><b style="color:var(--ink)">${esc(S.nick)}</b> · ranga: ${rankOf(levelOf(S.xp))}</p>` : ''}
+    <div class="regtabs scroll">${REGIONS.map(x => {
+      const open = regionUnlocked(x);
+      return `<button class="rtab ${x === r ? 'on' : ''} ${open ? '' : 'lock'}" data-r="${x.id}" style="--rc:${x.color}">${x.name}</button>`;
+    }).join('')}</div>
+    <div class="skyline">${skyline(r.color)}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <span class="mute" style="font-size:14px">Poziom nauczania: <b style="color:var(--ink)">${r.level}</b></span>
+      <button class="btn alt" id="hist" style="min-height:40px;padding:6px 14px;font-size:15px">Historia</button></div>
+    ${S.nick ? `<p class="mute" style="margin:6px 0 0"><b style="color:var(--ink)">${esc(S.nick)}</b> · ranga: ${rankOf(levelOf(S.xp))}</p>` : ''}
     <div class="path">${r.lessons.map((l, i) => {
-      if (l.soon) return `<div class="node soon"><span class="n">${i + 1}</span><span class="nm">${l.name}</span><span class="tag">w budowie</span></div>`;
+      const tag = l.lvl ? `<span class="lvlt">${l.lvl}</span>` : '';
       if (l.final) {
         const ls = r.lessons.filter(x => !x.final), ok = ls.filter(x => x.stages.every(st => stage(x.id, st.id).wins > 0)).length;
         const won = stage(l.id, 'boss').wins > 0;
@@ -152,17 +206,26 @@ function map() {
       const p = lessonProgress(l);
       const done = p.done === p.all;
       return `<a class="node ${done ? 'done' : 'open'}" href="#lekcja-${l.id}"><span class="n">${i + 1}</span>
-        <span><span class="nm">${l.name}</span><br><span class="mute" style="font-size:13px">${p.done}/${p.all} etapów</span></span>
+        <span><span class="nm">${l.name}</span><br><span class="mute" style="font-size:13px">${p.done}/${p.all} etapów</span> ${tag}</span>
         <span class="tag">${done ? 'ukończone' : 'GRAJ'}</span></a>`;
     }).join('')}</div>
-    <h2 class="sec">Kolejne krainy</h2>
-    <div class="regions">${REGIONS.slice(1).map(x => `<div class="region"><span class="dot" style="background:${x.color}"></span>
-      <span><b>${x.name}</b><br><span class="mute" style="font-size:13px">${x.sub}</span></span><span class="tag">zablokowana</span></div>`).join('')}</div>`;
+    <h2 class="sec">Wszystkie krainy</h2>
+    <div class="regions">${REGIONS.map(x => {
+      const open = regionUnlocked(x);
+      return `<button class="region ${open ? 'open' : ''}" data-r="${x.id}"><span class="dot" style="background:${x.color}"></span>
+      <span><b>${x.name}</b><br><span class="mute" style="font-size:13px">${x.sub}</span></span><span class="tag">${open ? (x === r ? 'tutaj jesteś' : 'wejdź') : lockText(x)}</span></button>`;
+    }).join('')}</div>`;
+  $('#hist').onclick = () => story(r);
+  $$('[data-r]').forEach(b => b.onclick = () => {
+    const x = REGIONS.find(y => y.id === b.dataset.r);
+    if (!regionUnlocked(x)) { toast(x.soon ? `${x.name}: w budowie` : `Aby wejść: ${lockText(x)}`); return; }
+    sfx.tap(); S.settings.region = x.id; save(); map(); window.scrollTo(0, 0);
+  });
 }
 
 function lessonScreen(id) {
   const f = findLesson(id);
-  if (!f || f.lesson.soon) return map();
+  if (!f || f.lesson.soon || !regionUnlocked(f.region)) return map();
   const l = f.lesson;
   view.innerHTML = `<a class="back" href="#mapa">← Mapa</a>
     <div class="lhead"><span class="mute">${f.region.name}</span><h1>${l.name}</h1></div>
@@ -268,6 +331,7 @@ function route() {
   if (!S.nick && p !== 'profil') welcome();
   else if (!S.fox.name) nameFox();
   else if (p === 'nagroda') reward();
+  else if (p === 'historia') { const r = REGIONS.find(x => x.id === a); if (r?.story && regionUnlocked(r)) story(r); else map(); }
   else if (p === 'lekcja') lessonScreen(a);
   else if (p === 'trening') {
     const f = findLesson(a);
@@ -275,7 +339,7 @@ function route() {
   } else if (p === 'walka') {
     const f = findLesson(a);
     const i = f ? f.lesson.stages.findIndex(s => s.id === b) : -1;
-    if (i < 0 || !stageOpen(f.lesson, i)) lessonScreen(a);
+    if (i < 0 || !stageOpen(f.lesson, i) || !regionUnlocked(f.region)) lessonScreen(a);
     else { const st = f.lesson.stages[i]; (st.mode === 'quiz' ? quiz : battle)(view, { lesson: f.lesson, stage: st, next: nextHref(f.lesson, st), onDone: hud }); }
   } else if (p === 'dex') dex();
   else if (p === 'profil') profile();
