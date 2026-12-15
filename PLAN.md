@@ -30,10 +30,14 @@
 - Poprawka 9: układy równań pokazane graficznie (proste na wykresie, animowane metody: przeciwne współczynniki, mnożenie równania, podstawianie „klockiem”) + zadania „najpierw pomnóż”.
 - Poprawka 10: nowa lekcja „Dzielenie z resztą” w Neon City (kropki w grupach, zapis r., zadania z życia) + reszta w dzieleniu pisemnym na poziomie Trudnym.
 
+## Aktualizacja 15.12.2026 (6)
+- Kraina 5 **Miasto Funkcji**: słownik funkcji (karty pojęć z kolorami), czym jest funkcja, liniowa, kwadratowa, równania kwadratowe i delta (krok po kroku), nierówności kwadratowe, wymierna i dziedzina, wykładnicza i logarytmiczna + Strażnik Funkcjonator. Interaktywne wykresy z suwakami (`js/plot.js`).
+- Kraina 6 **Obserwatorium Kątów**: trygonometria w trójkącie, kąty 30/45/60°, tożsamości, koło jednostkowe i ćwiartki, radiany, wykresy sin/cos, tangens i cotangens, arcusy + Strażnik Astronom.
+- Stały kod kolorów pojęć: wykres cyan, miejsca zerowe lime, wierzchołek pink, przecięcie z OY amber, asymptoty red.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
 
 ## Następne kroki (kolejność zgodna z podstawą programową LO: liczby rzeczywiste → wyrażenia → równania i nierówności → funkcje → trygonometria)
-1. Kraina 5 **Miasto Funkcji**: pojęcie funkcji (argument, wartość, dziedzina, zbiór wartości, miejsca zerowe, monotoniczność), funkcja liniowa, kwadratowa (+ równania i nierówności kwadratowe), wymierna, wykładnicza i logarytmiczna, trygonometria. Nowa mechanika: wykresy z suwakami.
-2. Dalej: ciągi, geometria (planimetria, analityczna, stereometria), rachunek prawdopodobieństwa i statystyka, potem studia (granice, pochodne, całki, macierze).
+1. Dalej: ciągi, geometria (planimetria, analityczna, stereometria), rachunek prawdopodobieństwa i statystyka, potem studia (granice, pochodne, całki, macierze).

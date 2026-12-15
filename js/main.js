@@ -250,7 +250,7 @@ function story(r) {
       <div class="foxstory">${foxSVG(150, last ? 'wow' : 'ok', foxLook())}</div>
       ${last
         ? bitSay(`Po co to wszystko? W życiu przyda Ci się do:<div class="chips lifechips">${r.life.map(x => `<span>${x}</span>`).join('')}</div>`, 'good', 'wow')
-        : bitSay(r.story[k])}
+        : bitSay(fill(r.story[k]))}
       <div class="dots" style="margin:14px 0">${Array.from({ length: n + 1 }, (_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="row" style="flex-wrap:nowrap">${k > 0 ? '<button class="btn alt" id="sp" aria-label="Wstecz">←</button>' : ''}
         <button class="btn wide" id="sn">${last ? 'Do dzieła!' : 'Dalej'}</button></div></div>`;

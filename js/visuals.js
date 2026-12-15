@@ -5,6 +5,8 @@ export function fmt(s) {
   return String(s)
     .replace(/\^\((−?\d+)\/(\d+)\)/g, '<sup>$1\u2044$2</sup>')
     .replace(/\^(−?\d+|[a-z])/g, '<sup>$1</sup>')
+    .replace(/(−?\d*)π\/(\d+)/g, '<span class="frac"><span>$1π</span><span>$2</span></span>')
+    .replace(/(−?)√(\d+)\/(\d+)/g, '$1<span class="frac"><span>√$2</span><span>$3</span></span>')
     .replace(/(−?\d+)\/(\d+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
 }
 

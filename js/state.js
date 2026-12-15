@@ -95,6 +95,8 @@ export const BADGES = {
   archiwum: { name: 'Odznaka Archiwum', desc: 'Pokonaj Strażnika Archiwum Pojęć' },
   wieze: { name: 'Odznaka Wież', desc: 'Pokonaj Strażnika Wież Potęg' },
   labirynt: { name: 'Odznaka Labiryntu', desc: 'Pokonaj Strażnika Labiryntu Równań' },
+  funkcje: { name: 'Odznaka Miasta Funkcji', desc: 'Pokonaj Strażnika Miasta Funkcji' },
+  obserwatorium: { name: 'Odznaka Obserwatorium', desc: 'Pokonaj Strażnika Obserwatorium Kątów' },
   powrot: { name: 'Powrót do domu', desc: 'Odbuduj świat i wróć do roku 2026' },
   ewolucja: { name: 'Ewolucja', desc: 'Doprowadź potwora do ewolucji' },
   seria3: { name: 'Płomień', desc: 'Ucz się 3 dni z rzędu' },
