@@ -1,9 +1,22 @@
 // Wspólny ekran końca walki (wygrana / przegrana) dla wszystkich typów walk.
 import { MONSTERS, REGIONS } from './content/world.js';
 import { monsterSVG } from './art.js';
-import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName } from './state.js';
+import { S, addXP, recordWin, giveBadge, BADGES, levelOf, rankOf, diff, foxName, recordAttempt, rateStage } from './state.js';
 import { sfx } from './sound.js';
-import { $, bitSay, starsHTML } from './ui.js';
+import { $, $$, bitSay, starsHTML } from './ui.js';
+
+// Ocena trudności 1–5 po walce
+const RATE = ['bardzo łatwe', 'łatwe', 'w sam raz', 'trudne', 'bardzo trudne'];
+function rateHTML() {
+  return `<div class="rate card" id="rate"><b>Jak trudne to było dla Ciebie?</b>
+    <div class="rbtns">${RATE.map((t, i) => `<button data-n="${i + 1}" aria-label="${i + 1}: ${t}"><b>${i + 1}</b><span>${t}</span></button>`).join('')}</div></div>`;
+}
+function bindRate(lessonId, stageId) {
+  $$('#rate button').forEach(b => b.onclick = () => {
+    rateStage(lessonId, stageId, +b.dataset.n);
+    $('#rate').innerHTML = `<b>Dzięki!</b> <span class="mute">Ocena trafiła do Raportu w Dexie.</span>`;
+  });
+}
 
 // r: { lesson, stage, next, retry, onDone, mistakes, xp, maxCombo, crits, newBadges, evolvedBefore }
 export function winScreen(view, r) {
@@ -16,6 +29,7 @@ export function winScreen(view, r) {
   if (stage.boss) xp = Math.round(xp * 1.5);
   xp = Math.round(xp * diff().xp);
   const { evolved: evoNow } = recordWin(lesson.id, stage.id, stars, stage.monster);
+  recordAttempt(lesson.id, stage.id, { win: true, stars, ms: r.ms, steps: r.steps, mistakes: r.mistakes });
   const lvlUp = addXP(xp);
   const nb = r.newBadges || [];
   if (giveBadge('pierwsza')) nb.push('pierwsza');
@@ -40,27 +54,32 @@ export function winScreen(view, r) {
       <div><b>${r.crits}</b><span>krytyki</span></div>
     </div>
     ${bitSay(stars === 3 ? 'Ani jednego błędu. Szacun!' : stars === 2 ? 'Prawie idealnie. Zagrasz na 3 gwiazdki?' : 'Wygrana to wygrana! Powtórka da więcej gwiazdek.', 'good', 'wow')}
+    ${rateHTML()}
     ${S.fox.pending > 0 ? `<a class="btn cyan wide" href="#nagroda">${foxName()} czeka na nagrodę za awans!</a>` : ''}
     <div class="stack" style="width:100%">
       ${r.next ? `<a class="btn wide" href="${r.next}">Dalej</a>` : `<a class="btn wide" href="#mapa">Wróć na mapę</a>`}
       <button class="btn alt wide" id="again">Walcz jeszcze raz</button>
     </div></div>`;
   $('#again').onclick = r.retry;
+  bindRate(lesson.id, stage.id);
   r.onDone?.();
 }
 
 export function loseScreen(view, r) {
   const m = MONSTERS[r.stage.monster];
   sfx.lose();
+  recordAttempt(r.lesson.id, r.stage.id, { win: false, ms: r.ms, steps: r.steps, mistakes: r.mistakes });
   view.innerHTML = `<div class="result">
     <h1>Potwór wygrał…</h1>
     <div class="mon">${monsterSVG(m, { evolved: r.evolvedBefore })}</div>
     <p class="mute">Tym razem. Zadane obrażenia: ${r.pct}%.</p>
     ${bitSay(r.tip || 'Każda porażka to trening. Spróbuj jeszcze raz!')}
+    ${rateHTML()}
     <div class="stack" style="width:100%">
       <button class="btn wide" id="again">Spróbuj jeszcze raz</button>
       <a class="btn alt wide" href="#trening-${r.lesson.id}">Powtórz trening</a>
     </div></div>`;
   $('#again').onclick = r.retry;
+  bindRate(r.lesson.id, r.stage.id);
   r.onDone?.();
 }

@@ -16,11 +16,15 @@
 - Kraina 2 **Archiwum Pojęć**: nazwy w działaniach, zbiory liczb, symbole i przedziały, wartość bezwzględna + Strażnik Archiwista.
 - Kraina 3 **Wieże Potęg**: potęgi, działania na potęgach, wykładnik ujemny i notacja wykładnicza, pierwiastki, działania na pierwiastkach, wykładnik wymierny, logarytmy + Strażnik Potęgon.
 
+## Aktualizacja 15.12.2026 (3)
+- Ocena trudności 1–5 po każdej walce; statystyki (podejścia, gwiazdki, tempo, pomyłki) i **Raport w Dexie** z sugestiami „Do powtórki” i „Mocne strony”.
+- Poprawka 7: odwrotność i ujemny wykładnik (schodki, nowe zadania). Poprawka 8: wyłączanie czynnika przed pierwiastek krok po kroku.
+- Kraina 4 **Labirynt Równań**: wyrażenia, wzory skróconego mnożenia, równania (krok po kroku z wyborem przekształcenia), nierówności, przekształcanie wzorów, układy równań, procenty i proporcje + Strażnik Labiryntor.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
 
 ## Następne kroki (kolejność zgodna z podstawą programową LO: liczby rzeczywiste → wyrażenia → równania i nierówności → funkcje → trygonometria)
-1. Kraina 4 **Labirynt Równań**: wyrażenia algebraiczne, wzory skróconego mnożenia, równania liniowe, nierówności liniowe, przekształcanie wzorów, układy równań, procenty i proporcje. Nowa mechanika: rozwiązywanie równań przez wybór przekształcenia.
-2. Kraina 5 **Miasto Funkcji**: pojęcie funkcji (argument, wartość, dziedzina, zbiór wartości, miejsca zerowe, monotoniczność), funkcja liniowa, kwadratowa (+ równania i nierówności kwadratowe), wymierna, wykładnicza i logarytmiczna, trygonometria. Nowa mechanika: wykresy z suwakami.
-3. Dalej: ciągi, geometria (planimetria, analityczna, stereometria), rachunek prawdopodobieństwa i statystyka, potem studia (granice, pochodne, całki, macierze).
+1. Kraina 5 **Miasto Funkcji**: pojęcie funkcji (argument, wartość, dziedzina, zbiór wartości, miejsca zerowe, monotoniczność), funkcja liniowa, kwadratowa (+ równania i nierówności kwadratowe), wymierna, wykładnicza i logarytmiczna, trygonometria. Nowa mechanika: wykresy z suwakami.
+2. Dalej: ciągi, geometria (planimetria, analityczna, stereometria), rachunek prawdopodobieństwa i statystyka, potem studia (granice, pochodne, całki, macierze).

@@ -7,6 +7,7 @@ import { battle } from './battle.js';
 import { training } from './train.js';
 import { quiz } from './quiz.js';
 import { sfx } from './sound.js';
+import { reportHTML } from './report.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
 
 const view = $('#view');
@@ -245,12 +246,22 @@ function lessonScreen(id) {
   bindDiff(() => lessonScreen(id));
 }
 
+function dexTabs(on) {
+  return `<div class="diff dtabs" role="tablist"><a href="#dex" class="${on === 'dex' ? 'on' : ''}" role="tab">Kolekcja</a><a href="#raport" class="${on === 'raport' ? 'on' : ''}" role="tab">Raport</a></div>`;
+}
+function report() {
+  view.innerHTML = `<div class="lhead"><h1>Cyber-Dex</h1></div>${dexTabs('raport')}<div class="stack" style="margin-top:12px">${reportHTML()}</div>`;
+}
+
 function dex() {
   const caught = DEX_ORDER.filter(id => S.dex[id]).length;
-  view.innerHTML = `<div class="lhead"><h1>Cyber-Dex</h1><span class="mute">Złapane: ${caught}/${DEX_ORDER.length}. Pokonaj potwora ${EVO_WINS} razy, a ewoluuje.</span></div>
-    <div class="dexgrid">${DEX_ORDER.map(id => {
+  const where = {};
+  for (const r of REGIONS) for (const l of r.lessons || []) for (const st of l.stages) if (st.monster) where[st.monster] = r.name;
+  view.innerHTML = `<div class="lhead"><h1>Cyber-Dex</h1></div>${dexTabs('dex')}
+    <span class="mute">Złapane: ${caught}/${DEX_ORDER.length}. Pokonaj potwora ${EVO_WINS} razy, a ewoluuje.</span>
+    <div class="dexgrid" style="margin-top:12px">${DEX_ORDER.map(id => {
       const m = MONSTERS[id], d = S.dex[id];
-      if (!m || !d) return `<div class="dexc">${silhouetteSVG()}<b>???</b><span class="ty">${m ? 'Spotkasz go w Neon City' : 'Kolejne krainy'}</span></div>`;
+      if (!m || !d) return `<div class="dexc">${silhouetteSVG()}<b>???</b><span class="ty">${m ? `Spotkasz go: ${where[id] || 'kolejne krainy'}` : 'Kolejne krainy'}</span></div>`;
       const evo = d.wins >= EVO_WINS;
       return `<div class="dexc">${monsterSVG(m, { evolved: evo })}<b>${evo ? m.evo : m.name}</b><span class="ty">${m.type} · wygrane: ${d.wins}</span>
         <div class="evo" title="Postęp ewolucji"><i style="width:${Math.min(100, 100 * d.wins / EVO_WINS)}%"></i></div><p>${m.lore}</p></div>`;
@@ -327,7 +338,7 @@ function route() {
   const h = location.hash.slice(1) || 'mapa';
   const [p, a, b] = h.split('-');
   view.classList.remove('flash');
-  $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.t === p || (p !== 'dex' && p !== 'profil' && x.dataset.t === 'mapa')));
+  $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.t === (p === 'raport' ? 'dex' : p) || (!['dex', 'raport', 'profil', 'nagroda'].includes(p) && x.dataset.t === 'mapa')));
   if (!S.nick && p !== 'profil') welcome();
   else if (!S.fox.name) nameFox();
   else if (p === 'nagroda') reward();
@@ -342,6 +353,7 @@ function route() {
     if (i < 0 || !stageOpen(f.lesson, i) || !regionUnlocked(f.region)) lessonScreen(a);
     else { const st = f.lesson.stages[i]; (st.mode === 'quiz' ? quiz : battle)(view, { lesson: f.lesson, stage: st, next: nextHref(f.lesson, st), onDone: hud }); }
   } else if (p === 'dex') dex();
+  else if (p === 'raport') report();
   else if (p === 'profil') profile();
   else map();
   hud();

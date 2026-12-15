@@ -5,6 +5,7 @@ import { sfx } from './sound.js';
 import { $, $$, exprHTML, bitSay } from './ui.js';
 import { TRAININGS } from './content/training.js';
 import { TRAININGS2 } from './content/training2.js';
+import { TRAININGS3 } from './content/training3.js';
 
 // Demo, które liczy wyrażenie krok po kroku po naciśnięciu przycisku.
 function demo(el, text, note) {
@@ -41,7 +42,7 @@ const why = (t, i) => {
 };
 
 export function training(view, { lesson, next }) {
-  const slides = TRAININGS[lesson.id] || TRAININGS2[lesson.id] || [
+  const slides = TRAININGS[lesson.id] || TRAININGS2[lesson.id] || TRAININGS3[lesson.id] || [
     {
       html: `${bitSay(`Hej, tu <b>${foxName()}</b>. Potwory z Neon City zastawiają jedną pułapkę: <b>kolejność działań</b>. Sprawdźmy, czy dasz się złapać.`)}
         <div class="card" style="text-align:center"><p class="mute" style="margin:0">Ile to jest?</p>${exprHTML(E.parse('2 + 3 × 4'))}

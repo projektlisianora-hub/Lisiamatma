@@ -135,9 +135,42 @@ export const TRAININGS2 = {
         ${bitSay('Te prawa działają tylko dla tej samej podstawy. 2^3 · 3^2 tak nie uprościsz!', 'warn')}` },
   ],
   notacja: [
-    { html: `<h2>Wykładnik zero i ujemny</h2><p class="mute">Każdy krok w dół to dzielenie przez 2:</p>
-        ${card(`${bq('2^3 = 8')}${bq('2^2 = 4')}${bq('2^1 = 2')}${bq('2^0 = 1')}${bq('2^−1 = 1/2')}${bq('2^−2 = 1/4')}`)}
-        ${bitSay('Minus w wykładniku nie robi liczby ujemnej, tylko <b>odwraca</b> ją: a^−n = 1/a^n.')}` },
+    { html: `<h2>Najpierw: co to jest odwrotność?</h2>
+        ${bitSay('<b>Odwrotność</b> liczby to taka liczba, która pomnożona przez nią daje <b>1</b>. Wybierz liczbę i sprawdź.')}
+        <div class="row" style="justify-content:center" id="rcp">${['2', '5', '10', '1/4', '2/3', '3/5'].map(x => `<button class="btn alt" data-x="${x}">${fmt(x)}</button>`).join('')}</div>
+        <div class="card" id="rco"></div>
+        ${bitSay('Uwaga: odwrotność to NIE liczba przeciwna! Przeciwna do 2 to −2, a odwrotna to ½.', 'warn')}`,
+      init(el) {
+        const show = x => {
+          const [p, q] = x.includes('/') ? x.split('/') : [x, '1'];
+          const inv = p === '1' ? q : q === '1' ? `1/${p}` : `${q}/${p}`;
+          $('#rco', el).innerHTML = `<div class="bigq" style="font-size:24px">${fmt(`${x} · ${inv} = 1`)}</div>
+            <p class="mute" style="margin:0;text-align:center">Odwrotność ${fmt(x)} to <b style="color:var(--lime)">${fmt(inv)}</b>: licznik i mianownik zamieniają się miejscami${q === '1' ? ` (${p} to ${fmt(`${p}/1`)})` : ''}.</p>`;
+        };
+        $$('#rcp button', el).forEach(b => b.onclick = () => { sfx.tap(); show(b.dataset.x); });
+        show('2');
+      } },
+    { html: `<h2>Schodki w dół</h2><p class="mute">Klikaj „krok w dół”. Każdy krok to dzielenie przez 2, a wykładnik maleje o 1.</p>
+        <div class="card"><div id="stp" class="stairs"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="stn">Krok w dół (: 2)</button><button class="btn alt" id="str">Od nowa</button></div></div>`,
+      init(el) {
+        let e = 3;
+        const val = k => (k >= 0 ? String(2 ** k) : `1/${2 ** -k}`);
+        const draw = () => {
+          const rows = [];
+          for (let k = 3; k >= e; k--) rows.push(`<div class="${k === e ? 'now' : ''}">${fmt(`2^${signed(k)} = ${val(k)}`)}${k < 0 ? `<span class="mute"> = ${fmt(`(1/2)^${-k}`)}</span>` : ''}</div>`);
+          $('#stp', el).innerHTML = rows.join('');
+          $('#stn', el).style.display = e > -3 ? '' : 'none';
+        };
+        $('#stn', el).onclick = () => { sfx.tap(); e--; draw(); };
+        $('#str', el).onclick = () => { sfx.tap(); e = 3; draw(); };
+        draw();
+      } },
+    { html: `<h2>Zasada ujemnego wykładnika</h2>
+        ${card(`${bq('a^−n = (1/a)^n = 1/a^n')}<p class="mute" style="margin:0;text-align:center">Minus w wykładniku mówi: <b>odwróć liczbę</b>, a potem potęguj normalnie.</p>`)}
+        <div class="stack">${rule('2^−3', `odwróć 2 → ${fmt('1/2')}, potem do potęgi 3: ${fmt('(1/2)^3 = 1/8')}`)}
+        ${rule('(2/3)^−2', `odwróć ${fmt('2/3')} → ${fmt('3/2')}, potem do kwadratu: ${fmt('9/4')}`)}
+        ${rule('a^0', 'każda liczba (różna od 0) do potęgi 0 to <b>1</b>: to stopień schodków między a^1 i a^−1')}</div>
+        ${bitSay('Najczęstsze błędy: 2^−3 to NIE −8 i NIE −6. Wynik jest dodatni i mały: 1/8.', 'warn')}` },
     { html: `<h2>Notacja wykładnicza</h2><p class="mute">Bardzo duże i bardzo małe liczby zapisujemy jako <b>(liczba od 1 do 10) · 10^n</b>. Przesuwaj przecinek:</p>
         <div class="card"><div class="bigq" id="sci"></div><div class="row" style="justify-content:center"><button class="btn alt" data-d="-1">← w lewo</button><button class="btn alt" data-d="1">w prawo →</button></div></div>
         ${bitSay('Masa Ziemi: 5 970 000 000 000 000 000 000 000 kg = 5,97 · 10^24 kg. Dużo krócej!')}`,
@@ -162,8 +195,38 @@ export const TRAININGS2 = {
   ],
   dzpierw: [
     { html: `<h2>Mnożenie pierwiastków</h2>${card(`${bq('√2 · √8 = √16 = 4')}${bq('√a · √b = √(a·b)')}`)}${bitSay('Uwaga: √9 + √16 = 3 + 4 = 7, a √25 = 5. Dodawania tak NIE połączysz!', 'warn')}` },
-    { html: `<h2>Wyłączanie czynnika</h2><p class="mute">Szukasz w liczbie pod pierwiastkiem kwadratu (4, 9, 16, 25, 36…) i wyciągasz go przed znak.</p>
-        ${card(`${bq('√50 = √(25 · 2) = √25 · √2 = 5√2')}${bq('√72 = √(36 · 2) = 6√2')}`)}` },
+    { html: `<h2>Wyłączanie czynnika: po co i jak</h2>
+        ${bitSay('Pierwiastek z iloczynu można rozbić: √(a · b) = √a · √b. Jeśli jedna część to <b>kwadrat</b>, jej pierwiastek „wychodzi” przed znak.')}
+        <div class="sqlist">${[4, 9, 16, 25, 36, 49, 64, 81, 100].map(x => `<span>${x}</span>`).join('')}</div>
+        <p class="mute" style="text-align:center;margin:4px 0 0">Kwadraty, których szukasz. Warto je znać na pamięć.</p>` },
+    { html: `<h2>Krok po kroku</h2><p class="mute">Klikaj „Następny krok”. Tak samo grasz z Wyłącznikiem.</p>
+        <div class="card"><div id="ex"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="exn">Następny krok</button><button class="btn alt" id="exr">Inny przykład</button></div></div>`,
+      init(el) {
+        const ex = [[72, 36, 2], [50, 25, 2], [48, 16, 3], [200, 100, 2], [45, 9, 5], [98, 49, 2]];
+        let e = 0, k = 0;
+        const draw = () => {
+          const [n, q, r] = ex[e], s = Math.sqrt(q);
+          const parts = [
+            `<div class="bigq">√${n} = ?</div>`,
+            `<p><b>1.</b> Szukasz <b>największego</b> kwadratu, który dzieli ${n}. Sprawdzasz od największych: ${n} : ${q} = ${r}. Jest!</p>`,
+            `<p><b>2.</b> Rozbijasz: <b>√${n} = √${q} · √${r}</b></p>`,
+            `<p><b>3.</b> Liczysz to, co wychodzi: √${q} = ${s}.</p><div class="bigq" style="color:var(--lime)">√${n} = ${s}√${r}</div>`,
+          ];
+          $('#ex', el).innerHTML = parts.slice(0, k + 1).join('');
+          $('#exn', el).style.display = k < 3 ? '' : 'none';
+        };
+        $('#exn', el).onclick = () => { sfx.tap(); k++; draw(); };
+        $('#exr', el).onclick = () => { sfx.tap(); e = (e + 1) % ex.length; k = 0; draw(); };
+        draw();
+      } },
+    { html: `<h2>Druga metoda: pary uciekają</h2><p class="mute">Rozłóż liczbę na czynniki pierwsze. Każda <b>para</b> takich samych liczb wychodzi spod pierwiastka jako jedna liczba. Samotne zostają w środku.</p>
+        ${card(`<div class="bigq" style="font-size:24px">√72 = √(<span class="pair">2·2</span> · 2 · <span class="pair">3·3</span>)</div>
+        <div class="bigq" style="font-size:24px">= 2 · 3 · √2 = <span style="color:var(--lime)">6√2</span></div>`)}` },
+    { html: `<h2>Pułapki i w drugą stronę</h2><div class="stack">
+        ${rule('✗', '√50 ≠ 25√2. Przed znak wychodzi <b>pierwiastek</b> z kwadratu (√25 = 5), a nie sam kwadrat.')}
+        ${rule('½', '√72 = 2√18 jest prawdą, ale to nie koniec: w 18 siedzi jeszcze 9. Dlatego szukaj od razu <b>największego</b> kwadratu.')}
+        ${rule('↩', 'W drugą stronę (wprowadzanie pod pierwiastek): 3√2 = √(9·2) = √18. Liczbę przed znakiem podnosisz do kwadratu.')}</div>
+        ${bitSay('Wprowadzanie pomaga porównywać: 3√2 = √18, a 2√3 = √12. Więc 3√2 jest większe!')}` },
     { html: `<h2>Usuwanie niewymierności z mianownika</h2><p class="mute">Nie zostawiamy pierwiastka na dole ułamka. Mnożysz licznik i mianownik przez ten pierwiastek:</p>
         ${card(`<div class="bigq" style="font-size:24px">3 / √2 = (3 · √2) / (√2 · √2) = 3√2 / 2</div>`)}${bitSay('Działa, bo √2 · √2 = 2, czyli zwykła liczba.')}` },
   ],

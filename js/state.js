@@ -12,6 +12,7 @@ const fresh = () => ({
   badges: {},          // id -> data zdobycia
   settings: { sound: true },
   seen: {},
+  stats: {},           // 'lekcja/etap' -> { att, wins, losses, starSum, ms, steps, mistakes, ratings: [] }
   fox: freshFox(),
 });
 const freshFox = () => ({ v: 1, name: '', owned: [], eq: {}, pending: 0, offer: null });
@@ -92,6 +93,7 @@ export const BADGES = {
   neon: { name: 'Odznaka Neon City', desc: 'Pokonaj Strażnika krainy Neon City' },
   archiwum: { name: 'Odznaka Archiwum', desc: 'Pokonaj Strażnika Archiwum Pojęć' },
   wieze: { name: 'Odznaka Wież', desc: 'Pokonaj Strażnika Wież Potęg' },
+  labirynt: { name: 'Odznaka Labiryntu', desc: 'Pokonaj Strażnika Labiryntu Równań' },
   ewolucja: { name: 'Ewolucja', desc: 'Doprowadź potwora do ewolucji' },
   seria3: { name: 'Płomień', desc: 'Ucz się 3 dni z rzędu' },
 };
@@ -173,5 +175,22 @@ export function claimReward(id) {
 export function equip(slot, id) {
   if (id && !S.fox.owned.includes(id)) return;
   if (id) S.fox.eq[slot] = id; else delete S.fox.eq[slot];
+  save();
+}
+
+// ---- Statystyki do raportu w Dexie ----
+export function recordAttempt(lessonId, stageId, r) {
+  const k = `${lessonId}/${stageId}`;
+  const s = S.stats[k] || { att: 0, wins: 0, losses: 0, starSum: 0, ms: 0, steps: 0, mistakes: 0, ratings: [] };
+  s.att++;
+  if (r.win) { s.wins++; s.starSum += r.stars; } else s.losses++;
+  s.ms += Math.round(r.ms || 0); s.steps += r.steps || 0; s.mistakes += r.mistakes || 0;
+  S.stats[k] = s;
+  save();
+}
+export function rateStage(lessonId, stageId, n) {
+  const s = S.stats[`${lessonId}/${stageId}`];
+  if (!s) return;
+  s.ratings = [...(s.ratings || []), n].slice(-10);
   save();
 }

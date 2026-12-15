@@ -179,10 +179,10 @@ function powRulesQ(scale) {
   return one(big(`(${c}·${b})^${k} = ?`), choice('Potęga iloczynu…', `${c}^${k}·${b}^${k}`, [`${c}·${b}^${k}`, `${c}^${k}·${b}`, `${c * k}·${b}^${k}`],
     `Potęga iloczynu: potęgujesz <b>każdy</b> czynnik: (${c}·${b})^${k} = ${c}^${k}·${b}^${k}.`));
 }
-function powNegQ(scale) {
-  const t = rnd(0, 2);
+function powNegQ(scale, only) {
+  const t = only === 'neg' ? rnd(0, 1) : only === 'sci' ? 2 : rnd(0, 2);
   if (t === 0) { const a = pick([2, 3, 4, 5, 10]); const n = rnd(1, a === 10 ? 3 : 3); return one(big(`${a}^−${n} = ?`), choice('Minus w wykładniku = odwrotność.', `1/${a ** n}`, [`−${a ** n}`, `${a ** n}`, `−${a * n}`, `1/${a * n}`, `1/${a ** n * 2}`].filter(x => x !== `1/${a ** n}`),
-    `${a}^−${n} = 1/${a}^${n} = <b>1/${a ** n}</b>. Minus w wykładniku nie robi liczby ujemnej, tylko odwraca ją.`)); }
+    `Schodki: ${a}^1 = ${a}, ${a}^0 = 1, ${a}^−1 = 1/${a}${n > 1 ? `, ${a}^−2 = 1/${a * a}` : ''}… Minus w wykładniku = <b>odwróć</b> i potęguj: ${a}^−${n} = (1/${a})^${n} = <b>1/${a ** n}</b>. Liczba NIE robi się ujemna!`)); }
   if (t === 1) { const a = pick([7, 125, '(−3)', '(1/2)', 'x']); return one(big(`${a}^0 = ?`), choice('Wykładnik zero…', '1', ['0', String(a).replace(/[()]/g, ''), '−1'], 'Każda liczba (różna od 0) do potęgi 0 daje <b>1</b>.')); }
   // notacja wykładnicza
   if (Math.random() < 0.5 || scale < 1) {
@@ -195,6 +195,42 @@ function powNegQ(scale) {
   const n = '0,' + '0'.repeat(e - 1) + d;
   return one(big(n), choice('Zapisz w notacji wykładniczej.', `${d} · 10^−${e}`, [`${d} · 10^${e}`, `${d} · 10^−${e - 1}`, `${d} · 10^−${e + 1}`],
     `Cyfra ${d} stoi na ${e}. miejscu po przecinku, więc <b>${d} · 10^−${e}</b>.`));
+}
+function reciprocalQ() {
+  const t = rnd(0, 2);
+  if (t === 0) { const a = rnd(2, 12); return one(big(`Odwrotność liczby ${a}`), choice('Odwrotność to liczba, która pomnożona przez tę daje 1.', `1/${a}`, [`−${a}`, `${a}/${a}`, `${a * a}`],
+    `${a} · 1/${a} = 1, więc odwrotnością ${a} jest <b>1/${a}</b>. Odwrotność to NIE liczba przeciwna (−${a}).`)); }
+  if (t === 1) { const a = rnd(2, 12); return one(big(`Odwrotność liczby 1/${a}`), choice('Zamień licznik z mianownikiem.', a, [`−1/${a}`, `1/${a * a}`, 1],
+    `1/${a} · ${a} = 1, więc odwrotnością 1/${a} jest <b>${a}</b>.`)); }
+  let a, b; do { b = rnd(2, 9); a = rnd(2, 9); } while (a === b || gcd(a, b) !== 1);
+  return one(big(`Odwrotność liczby ${a}/${b}`), choice('Ułamek „do góry nogami”.', `${b}/${a}`, [`−${a}/${b}`, `${a}/${b * b}`, `${a * b}/1`.replace('/1', '')],
+    `${a}/${b} · ${b}/${a} = 1. Odwrotność ułamka: zamiana licznika z mianownikiem → <b>${b}/${a}</b>.`));
+}
+function fracNegPowQ(scale) {
+  let a, b; do { b = rnd(2, 5); a = rnd(1, 5); } while (a === b || gcd(a, b) !== 1);
+  const n = rnd(1, scale > 1 ? 3 : 2);
+  const ans = `${b ** n}/${a ** n}`.replace(/\/1$/, '');
+  return one(big(`(${a}/${b})^−${n} = ?`), choice('Najpierw odwróć ułamek, potem potęguj.', ans, [`${a ** n}/${b ** n}`, `−${a ** n}/${b ** n}`, `${b * n}/${a * n}`.replace(/\/1$/, '')].filter(x => x !== ans),
+    `Minus w wykładniku odwraca ułamek: (${a}/${b})^−${n} = (${b}/${a})^${n} = <b>${ans}</b>.`));
+}
+const SQF = [2, 3, 5, 6, 7, 10, 11];
+export function extractTask(scale = 1) {
+  const s = rnd(2, scale < 1 ? 5 : scale > 1 ? 12 : 8), k = pick(SQF), n = s * s * k;
+  return {
+    steps: [
+      keypad(`Krok 1: jaki <b>największy kwadrat</b> (4, 9, 16, 25, 36…) dzieli ${n}?`, s * s,
+        `${n} : ${s * s} = ${k}, a w ${k} nie ma już żadnego kwadratu. Największy kwadrat to <b>${s * s}</b>.`),
+      keypad(`Krok 2: √${s * s} = ?`, s, `${s} · ${s} = ${s * s}, więc √${s * s} = <b>${s}</b>. Ta liczba wychodzi przed pierwiastek.`),
+      keypad(`Krok 3: co zostaje <b>pod</b> pierwiastkiem?`, k, `${n} = ${s * s} · ${k}. Pod pierwiastkiem zostaje <b>${k}</b>.`),
+    ],
+    visual: kk => `<div class="bigq">√${n} = √(${kk >= 1 ? s * s : '?'} · ${kk >= 1 ? k : '?'})</div><div class="bigq fstep">= ${kk >= 2 ? s : '?'}√${kk >= 3 ? k : '?'}</div>`,
+  };
+}
+function compareRootsQ() {
+  let a, b, c, d; do { a = rnd(2, 6); b = pick(SQF); c = rnd(2, 6); d = pick(SQF); } while (a * a * b === c * c * d || (a === c && b === d));
+  const L = a * a * b, P = c * c * d;
+  return one(big(`${a}√${b} czy ${c}√${d}?`), choice('Która liczba jest większa? Wprowadź czynnik pod pierwiastek.', L > P ? `${a}√${b}` : `${c}√${d}`, [L > P ? `${c}√${d}` : `${a}√${b}`, 'są równe', 'nie da się porównać'],
+    `Wprowadzasz liczbę pod pierwiastek, podnosząc ją do kwadratu: ${a}√${b} = √${L}, ${c}√${d} = √${P}. ${L > P ? L : P} > ${L > P ? P : L}, więc większa jest <b>${L > P ? `${a}√${b}` : `${c}√${d}`}</b>.`));
 }
 function rootQ(scale) {
   const t = rnd(0, 2);
@@ -268,16 +304,16 @@ export const GEN2 = {
   'wieze.pot2': mix(powCalcQ, powCalcQ),
   'wieze.rules1': s => powRulesQ(Math.min(s, 0.6)),
   'wieze.rules2': powRulesQ,
-  'wieze.neg1': s => powNegQ(Math.min(s, 0.6)),
-  'wieze.neg2': powNegQ,
+  'wieze.neg1': mix(s => powNegQ(s, 'neg'), s => powNegQ(s, 'neg'), reciprocalQ, fracNegPowQ),
+  'wieze.neg2': mix(s => powNegQ(s, 'sci'), s => powNegQ(s, 'sci'), fracNegPowQ),
   'wieze.root1': rootQ,
   'wieze.root2': mix(rootQ, rootQ),
-  'wieze.rootops1': s => rootOpsQ(Math.min(s, 0.6)),
+  'wieze.rootops1': mix(extractTask, extractTask, compareRootsQ),
   'wieze.rootops2': rootOpsQ,
   'wieze.ratexp1': ratExpQ,
   'wieze.ratexp2': mix(ratExpQ, rootOpsQ),
   'wieze.log1': s => logQ(Math.min(s, 0.6)),
   'wieze.log2': logQ,
-  'wieze.boss': mix(powCalcQ, powRulesQ, powNegQ, rootQ, rootOpsQ, ratExpQ, logQ),
+  'wieze.boss': mix(powCalcQ, powRulesQ, powNegQ, fracNegPowQ, rootQ, extractTask, rootOpsQ, ratExpQ, logQ),
 };
 void gcd; void fq;

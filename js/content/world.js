@@ -67,6 +67,22 @@ export const MONSTERS = {
   logarytmus: M('Logarytmus', 'Logarytmus Prime', 'Logarytmy', '#2effc8', '#ff3df2', 'orb', 'log', 2, 'Zadaje jedno pytanie: do jakiej potęgi?'),
   decybel: M('Decybel', 'Decybel Max', 'Własności logarytmów', '#ff2e5b', '#ffb02e', 'hex', 'dB', 2, 'Krzyczy w decybelach, czyli w skali logarytmicznej.'),
   potegon: M('Potęgon', 'Potęgon Omega', 'STRAŻNIK KRAINY', '#33f0ff', '#ff3df2', 'boss', 'xⁿ', 4, 'Strażnik Wież Potęg. Włada potęgami, pierwiastkami i logarytmami.'),
+  // Labirynt Równań
+  literak: M('Literak', 'Literak X', 'Wyrażenia algebraiczne', '#b6ff3b', '#1d7a5a', 'square', 'x', 2, 'Zamienia liczby w litery. Podstaw za x i po kłopocie.'),
+  redukcjon: M('Redukcjon', 'Redukcjon Max', 'Redukcja i nawiasy', '#33f0ff', '#2b3cff', 'hex', '3x+x', 2, 'Miesza x-y z liczbami. Pogrupuj je, a zniknie.'),
+  kwadratnik: M('Kwadratnik', 'Kwadratnik Prime', 'Kwadrat sumy i różnicy', '#ff3df2', '#5b1bff', 'diamond', '(a+b)²', 3, 'Zawsze chowa środkowy wyraz 2ab. Nie daj się nabrać!'),
+  roznicak: M('Różnicak', 'Różnicak Duo', 'Różnica kwadratów', '#ffb02e', '#c2361f', 'orb', 'a²−b²', 2, 'Dwa nawiasy, które się prawie skracają.'),
+  wagus: M('Wagus', 'Wagus Balans', 'Równania', '#2effc8', '#1b5bff', 'tri', '=', 1, 'Żywa waga. Co zabierzesz z jednej szali, musisz zabrać z drugiej.'),
+  niewiadomek: M('Niewiadomek', 'Niewiadomek ?', 'Równania z x po obu stronach', '#c38bff', '#4b1bff', 'blob', 'x=?', 2, 'Chowa x po obu stronach równania. Zbierz je w jednym miejscu.'),
+  nierownik: M('Nierównik', 'Nierównik Pro', 'Nierówności', '#ff9a3d', '#b31b6b', 'square', '<', 2, 'Nigdy nie jest równy. Za to zawsze pilnuje, w którą stronę patrzy znak.'),
+  przekornik: M('Przekornik', 'Przekornik Flip', 'Dzielenie przez ujemną', '#ff2e5b', '#7a1bff', 'diamond', '≥', 3, 'Odwraca znak, gdy dzielisz przez minus. Kto zapomni, przegrywa.'),
+  fizyk: M('Fizyk', 'Fizyk Prime', 'Przekształcanie wzorów', '#33f0ff', '#ff3df2', 'hex', 'v=s/t', 2, 'Zna wzory z fizyki i chemii. Wyznacza z nich, co tylko chce.'),
+  podstawiak: M('Podstawiak', 'Podstawiak Max', 'Liczenie ze wzorów', '#b6ff3b', '#0f6f9a', 'orb', 'P=?', 2, 'Podstawia liczby do wzorów szybciej niż kalkulator.'),
+  blizniak: M('Bliźniak', 'Bliźniak Duo', 'Układy: dodawanie', '#ff3df2', '#2bd8ff', 'blob', '{', 2, 'Dwa równania, jeden potwór. Dodaj je, a jedno z nich zniknie.'),
+  wstawiak: M('Wstawiak', 'Wstawiak Rex', 'Układy: podstawianie', '#ffd23d', '#c27a1f', 'tri', 'y=', 1, 'Wstawia jedno równanie do drugiego.'),
+  procentak: M('Procentak', 'Procentak Gold', 'Procenty', '#2effc8', '#c22b6b', 'square', '%', 2, 'Zna każdą promocję i każdą podwyżkę. Uważaj na punkty procentowe!'),
+  proporcjon: M('Proporcjon', 'Proporcjon Max', 'Proporcje', '#ff9a3d', '#3a1bff', 'hex', 'a:b', 2, 'Skaluje wszystko: przepisy, ceny, czas pracy.'),
+  labiryntor: M('Labiryntor', 'Labiryntor Omega', 'STRAŻNIK KRAINY', '#b6ff3b', '#ff3df2', 'boss', '=?', 4, 'Strażnik Labiryntu. Każde jego drzwi otwiera inne równanie.'),
   // Strażnik krainy
   neonator: M('Neonator', 'Neonator Ultimate', 'STRAŻNIK KRAINY', '#ff3df2', '#33f0ff', 'boss', 'NC', 4, 'Strażnik Neon City. Zna każdą sztuczkę z całej krainy i walczy wszystkimi naraz.'),
 };
@@ -77,7 +93,9 @@ export const DEX_ORDER = ['cyfrowiec', 'rozkladak', 'megabajt', 'podwajacz', 'dz
   'minusik', 'znakowiec', 'mrozik', 'kawalek', 'skracacz', 'mianowiec', 'odwracacz', 'dziesietniak', 'ulamkorn', 'neonator',
   'nazywacz', 'kreskowiec', 'zbiornik', 'niewymiernik', 'przedzialak', 'klamrus', 'modulus', 'odleglak', 'archiwista',
   'kwadratus', 'szesciak', 'wykladnik', 'potegator', 'odwrotek', 'naukowiec', 'pierwiastor', 'szacownik', 'wylacznik', 'usuwacz',
-  'ulampot', 'korzeniak', 'logarytmus', 'decybel', 'potegon'];
+  'ulampot', 'korzeniak', 'logarytmus', 'decybel', 'potegon',
+  'literak', 'redukcjon', 'kwadratnik', 'roznicak', 'wagus', 'niewiadomek', 'nierownik', 'przekornik', 'fizyk', 'podstawiak',
+  'blizniak', 'wstawiak', 'procentak', 'proporcjon', 'labiryntor'];
 
 const T = { id: 'trening', kind: 'train', name: 'Trening' };
 const Q = (id, monster, gen, rounds, extra = {}) => ({ id, kind: 'battle', mode: 'quiz', monster, gen, rounds, ...extra });
@@ -175,13 +193,13 @@ export const REGIONS = [
         Q('m1', 'wykladnik', 'wieze.rules1', 6, { tip: 'Mnożenie: dodaj wykładniki. Dzielenie: odejmij wykładniki.' }),
         Q('m2', 'potegator', 'wieze.rules2', 6, { tip: 'Potęga potęgi: pomnóż wykładniki. Potęga iloczynu: potęguj każdy czynnik.' })] },
       { id: 'notacja', lvl: 'kl. 7–8 i liceum kl. 1', life: 'Masę Ziemi zapisuje się jako 6·10²⁴ kg zamiast 25 cyfr.', name: 'Wykładnik ujemny i notacja wykładnicza', stages: [T,
-        Q('m1', 'odwrotek', 'wieze.neg1', 6, { tip: 'a^−n = 1/a^n. Minus w wykładniku odwraca liczbę. a^0 = 1.' }),
-        Q('m2', 'naukowiec', 'wieze.neg2', 6, { tip: 'Notacja wykładnicza: liczba od 1 do 10 razy potęga dziesiątki.' })] },
+        Q('m1', 'odwrotek', 'wieze.neg1', 6, { tip: 'Odwrotność to liczba, która pomnożona przez daną daje 1. a^−n: odwróć a i potęguj. a^0 = 1.' }),
+        Q('m2', 'naukowiec', 'wieze.neg2', 6, { tip: 'Notacja wykładnicza: liczba od 1 do 10 razy potęga dziesiątki. Ułamek do ujemnej potęgi: odwróć go.' })] },
       { id: 'pierw', lvl: 'kl. 7', life: 'Z pola kwadratowej działki obliczasz długość płotu.', name: 'Pierwiastki', stages: [T,
         Q('m1', 'pierwiastor', 'wieze.root1', 6, { tip: '√x to liczba, która do kwadratu daje x. ∛x: do sześcianu.' }),
         Q('m2', 'szacownik', 'wieze.root2', 6, { tip: 'Znaj kwadraty liczb 1–15 na pamięć: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100…' })] },
       { id: 'dzpierw', lvl: 'kl. 8 i liceum kl. 1', life: 'Upraszczasz zapis, żeby wyniki dało się porównać i policzyć.', name: 'Działania na pierwiastkach', stages: [T,
-        Q('m1', 'wylacznik', 'wieze.rootops1', 6, { tip: 'Szukaj w liczbie pod pierwiastkiem kwadratu: 4, 9, 16, 25, 36…' }),
+        Q('m1', 'wylacznik', 'wieze.rootops1', 4, { tip: 'Szukaj NAJWIĘKSZEGO kwadratu (4, 9, 16, 25, 36…), który dzieli liczbę. Jego pierwiastek wychodzi przed znak.' }),
         Q('m2', 'usuwacz', 'wieze.rootops2', 6, { tip: 'Usuwanie niewymierności: pomnóż licznik i mianownik przez ten sam pierwiastek.' })] },
       { id: 'wymierny', lvl: 'liceum kl. 1', life: 'Wzory w fizyce i biologii, np. na tempo wzrostu, używają takich potęg.', name: 'Potęga o wykładniku wymiernym', stages: [T,
         Q('m1', 'ulampot', 'wieze.ratexp1', 6, { tip: 'a^(m/n): mianownik n to pierwiastek, licznik m to potęga.' }),
@@ -193,7 +211,40 @@ export const REGIONS = [
         Q('boss', 'potegon', 'wieze.boss', 10, { boss: true, finale: true, badge: 'wieze', tip: 'Powtórz lekcję, która sprawiła Ci kłopot, i wróć.' })] },
     ],
   },
-  { id: 'labirynt', name: 'Labirynt Równań', sub: 'Kraina 4 · Wyrażenia, równania, nierówności, wzory, procenty', color: '#b6ff3b', soon: true },
+  {
+    id: 'labirynt', name: 'Labirynt Równań', sub: 'Kraina 4 · Wyrażenia, równania, nierówności, wzory, procenty', color: '#b6ff3b', level: 'Szkoła podstawowa kl. 6–8 i liceum kl. 1',
+    story: [
+      'Witaj w <b>Labiryncie Równań</b>. Każde drzwi mają zamek z zagadką, a klucz to zawsze jedna nieznana liczba: <b>x</b>.',
+      'Równanie działa jak <b>waga</b>: obie strony muszą ważyć tyle samo. Co zrobisz z jedną stroną, musisz zrobić z drugą.',
+      'Nauczysz się też liczyć procenty i przekształcać wzory, czyli matematyki, której dorośli używają najczęściej.',
+    ],
+    life: ['porównywanie ofert i abonamentów', 'rabaty, podwyżki, podatki', 'oprocentowanie kredytu i lokaty', 'czas podróży i prędkość', 'wzory w fizyce i chemii'],
+    lessons: [
+      { id: 'wyrazenia', lvl: 'kl. 7', life: 'Arkusz kalkulacyjny liczy właśnie wyrażenia: cena × ilość + dostawa.', name: 'Wyrażenia algebraiczne', stages: [T,
+        Q('m1', 'literak', 'lab.wyr1', 6, { tip: 'Podstawiając liczbę ujemną, zawsze wstaw ją w nawias.' }),
+        Q('m2', 'redukcjon', 'lab.wyr2', 6, { tip: 'Dodajesz tylko wyrazy podobne: x-y z x-ami, liczby z liczbami. Liczbę przed nawiasem mnożysz przez każdy wyraz.' })] },
+      { id: 'skrocone', lvl: 'kl. 8 i liceum kl. 1', life: 'Szybkie liczenie w pamięci: 51² = 2601 bez kalkulatora.', name: 'Wzory skróconego mnożenia', stages: [T,
+        Q('m1', 'kwadratnik', 'lab.wzory1', 6, { tip: '(a + b)² = a² + 2ab + b². Najczęstszy błąd: zapominanie o 2ab.' }),
+        Q('m2', 'roznicak', 'lab.wzory2', 6, { tip: '(a − b)(a + b) = a² − b².' })] },
+      { id: 'rownania', lvl: 'kl. 7–8', life: 'Ile miesięcy oszczędzać na telefon? To jedno równanie.', name: 'Równania liniowe', stages: [T,
+        Q('m1', 'wagus', 'lab.row1', 4, { tip: 'Najpierw pozbądź się liczby przy x (działanie odwrotne), potem podziel przez współczynnik.' }),
+        Q('m2', 'niewiadomek', 'lab.row2', 4, { tip: 'Najpierw x-y na jedną stronę, liczby na drugą, na końcu dzielenie.' })] },
+      { id: 'nierownosci', lvl: 'liceum kl. 1', life: '„Ile mogę wydać dziennie, żeby nie przekroczyć budżetu?” To nierówność.', name: 'Nierówności liniowe', stages: [T,
+        Q('m1', 'nierownik', 'lab.nier1', 4, { tip: 'Nierówność rozwiązujesz jak równanie. Wynik zapisujesz jako przedział.' }),
+        Q('m2', 'przekornik', 'lab.nier2', 4, { tip: 'Mnożysz lub dzielisz przez liczbę ujemną? Odwróć znak nierówności!' })] },
+      { id: 'przeksztalcanie', lvl: 'kl. 8', life: 'Fizyka, chemia, technika: z jednego wzoru wyliczasz każdą wielkość.', name: 'Przekształcanie wzorów', stages: [T,
+        Q('m1', 'fizyk', 'lab.form1', 6, { tip: 'Traktuj wzór jak równanie, a szukaną literę jak x.' }),
+        Q('m2', 'podstawiak', 'lab.form2', 6, { tip: 'Najpierw wyznacz szukaną wielkość ze wzoru, potem podstaw liczby.' })] },
+      { id: 'uklady', lvl: 'kl. 8 i liceum kl. 1', life: 'Dwa abonamenty z różną opłatą stałą: kiedy kosztują tyle samo?', name: 'Układy równań', stages: [T,
+        Q('m1', 'blizniak', 'lab.ukl1', 4, { tip: 'Jeśli w równaniach jest +y i −y, dodaj je stronami.' }),
+        Q('m2', 'wstawiak', 'lab.ukl2', 4, { tip: 'Jeśli y jest już wyznaczone, wstaw je do drugiego równania.' })] },
+      { id: 'procenty', lvl: 'kl. 6–8 i liceum kl. 1', life: 'Promocje, podatki, lokaty, kredyty: procenty są wszędzie.', name: 'Procenty i proporcje', stages: [T,
+        Q('m1', 'procentak', 'lab.proc1', 6, { tip: 'p% z liczby = liczba · p / 100. Jakim procentem: część / całość · 100%.' }),
+        Q('m2', 'proporcjon', 'lab.proc2', 6, { tip: 'Punkty procentowe to zwykła różnica procentów. Proporcja: najpierw policz, ile przypada na 1.' })] },
+      { id: 'arena4', name: 'Arena Labiryntu', lvl: 'powtórka', final: true, stages: [
+        Q('boss', 'labiryntor', 'lab.boss', 10, { boss: true, finale: true, badge: 'labirynt', tip: 'Powtórz lekcję, która sprawiła Ci kłopot, i wróć.' })] },
+    ],
+  },
   { id: 'funkcje', name: 'Miasto Funkcji', sub: 'Kraina 5 · Od funkcji liniowej do trygonometrii', color: '#ffb02e', soon: true },
 ];
 

@@ -17,7 +17,7 @@ export function battle(view, { lesson, stage, next, onDone }) {
   const rounds = Array.from({ length: Math.max(2, stage.rounds + D.rounds) }, () => E.generate(stage.level, D.scale));
   const total = rounds.reduce((s, t) => s + E.stepCount(t), 0);
   const st = { r: 0, tokens: rounds[0], phase: 'pick', at: -1, shields: D.shields, mistakes: 0, combo: 0, maxCombo: 0,
-    crits: 0, done: 0, xp: 0, t0: 0, timer: null, over: false };
+    crits: 0, done: 0, xp: 0, t0: 0, ms: 0, timer: null, over: false };
 
   view.innerHTML = `
     <a class="back" href="#lekcja-${lesson.id}">← ${lesson.name}</a>
@@ -91,7 +91,8 @@ export function battle(view, { lesson, stage, next, onDone }) {
       return;
     }
     // trafienie
-    const fast = performance.now() - st.t0 < CRIT_MS;
+    const dt = performance.now() - st.t0; st.ms += dt;
+    const fast = dt < CRIT_MS;
     st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo); st.done++;
     if (st.combo >= 10) giveBadge('combo10') && st.newBadges.push('combo10');
     let gain = 10 + (fast ? 5 : 0) + (st.combo >= 5 ? 3 : 0);
@@ -139,10 +140,10 @@ export function battle(view, { lesson, stage, next, onDone }) {
   const ctx = () => ({ lesson, stage, next, onDone, evolvedBefore: evolved, retry: () => battle(view, { lesson, stage, next, onDone }) });
   function win() {
     st.over = true;
-    winScreen(view, { ...ctx(), mistakes: st.mistakes, xp: st.xp, maxCombo: st.maxCombo, crits: st.crits, newBadges: st.newBadges });
+    winScreen(view, { ...ctx(), ms: st.ms, steps: st.done, mistakes: st.mistakes, xp: st.xp, maxCombo: st.maxCombo, crits: st.crits, newBadges: st.newBadges });
   }
   function lose() {
-    loseScreen(view, { ...ctx(), pct: Math.round(100 * st.done / total),
+    loseScreen(view, { ...ctx(), ms: st.ms, steps: st.done, mistakes: st.mistakes, pct: Math.round(100 * st.done / total),
       tip: 'Pamiętaj: <b>nawiasy</b> → <b>× i :</b> od lewej → <b>+ i −</b> od lewej. Dasz radę!' });
   }
 

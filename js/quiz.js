@@ -18,7 +18,7 @@ export function quiz(view, { lesson, stage, next, onDone }) {
   const tasks = Array.from({ length: Math.max(2, stage.rounds + D.rounds) }, () => gen(D.scale));
   const total = tasks.reduce((s, t) => s + t.steps.length, 0);
   const st = { ti: 0, k: 0, shields: D.shields, mistakes: 0, combo: 0, maxCombo: 0, crits: 0, done: 0, xp: 0,
-    t0: 0, over: false, busy: false, input: '', newBadges: [] };
+    t0: 0, ms: 0, over: false, busy: false, input: '', newBadges: [] };
 
   view.innerHTML = `
     <a class="back" href="#lekcja-${lesson.id}">← ${lesson.name}</a>
@@ -102,7 +102,8 @@ export function quiz(view, { lesson, stage, next, onDone }) {
       return;
     }
     st.busy = true;
-    const fast = performance.now() - st.t0 < D.crit;
+    const dt = performance.now() - st.t0; st.ms += dt;
+    const fast = dt < D.crit;
     st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo); st.done++;
     if (st.combo >= 10 && giveBadge('combo10')) st.newBadges.push('combo10');
     const gain = 10 + (fast ? 5 : 0) + (st.combo >= 5 ? 3 : 0);
@@ -140,8 +141,8 @@ export function quiz(view, { lesson, stage, next, onDone }) {
   }
 
   const ctx = () => ({ lesson, stage, next, onDone, evolvedBefore: evolved, retry: () => quiz(view, { lesson, stage, next, onDone }) });
-  function win() { winScreen(view, { ...ctx(), mistakes: st.mistakes, xp: st.xp, maxCombo: st.maxCombo, crits: st.crits, newBadges: st.newBadges }); }
-  function lose() { loseScreen(view, { ...ctx(), pct: Math.round(100 * st.done / total), tip: stage.tip }); }
+  function win() { winScreen(view, { ...ctx(), ms: st.ms, steps: st.done, mistakes: st.mistakes, xp: st.xp, maxCombo: st.maxCombo, crits: st.crits, newBadges: st.newBadges }); }
+  function lose() { loseScreen(view, { ...ctx(), ms: st.ms, steps: st.done, mistakes: st.mistakes, pct: Math.round(100 * st.done / total), tip: stage.tip }); }
 
   window.__lmStep = () => (st.over ? null : step()); // do testów automatycznych
   showStep();
