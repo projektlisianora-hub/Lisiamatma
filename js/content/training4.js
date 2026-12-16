@@ -85,6 +85,26 @@ export const TRAININGS4 = {
         `Odczytaj wysokość: <b>f(−2) = 3</b>.${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f }], pts: [{ x: -2, y: 3, color: C.yint, label: '(−2, 3)' }] })}`,
         `A miejsce zerowe? Wykres przecina oś x w <b>4</b>, więc f(4) = 0.${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f }], pts: [{ x: 4, y: 0, color: C.zero, label: 'x = 4', dy: 18 }] })}`,
       ]); } },
+    { html: `<h2>Czym dokładnie jest dziedzina?</h2>
+        <div class="card defcard"><b>Dziedzina funkcji (D)</b> to zbiór <b>wszystkich argumentów x</b>, dla których wzór funkcji ma sens, czyli da się policzyć f(x).
+        <p class="mute" style="margin:6px 0 0">Krótko: wszystkie iksy, które wolno wstawić do wzoru. Uwaga: dziedzina dotyczy <b>x</b> (oś pozioma). Igreki to zbiór wartości, czyli inne pojęcie.</p></div>
+        ${stepBox('dd')}`,
+      init(el) {
+        const f = x => Math.sqrt(x + 3), drops = [-3, -2, -1, 0, 1, 2, 3, 4, 5].map(x => ({ x, color: '#b6ff3b66' }));
+        const P = o => plot({ x: [-6, 6], y: [-2, 4], fns: [{ f, from: -3 }], ...o });
+        steps(el, 'dd', [
+          `Wykres funkcji ${fmt('f(x) = √(x + 3)')}:` + P({}),
+          'Z każdego punktu wykresu prowadzimy pionową kreskę w dół, do osi x:' + P({ vlines: drops.map(d => ({ x: d.x, color: d.color })) }),
+          'Wszystkie te kreski trafiają w osi x w jeden zielony pas. <b>Ten pas to dziedzina:</b>' + P({ xbar: { from: -3, to: 6 } }) + bq('D = [−3, +∞)', 22),
+          'Na lewo od −3 na osi nie ma cienia, bo tam <b>nie ma wykresu</b>. Dla x &lt; −3 pod pierwiastkiem byłaby liczba ujemna, np. f(−4) = √(−1), a tego nie da się policzyć.',
+        ]);
+      } },
+    { html: `<h2>Trzy funkcje, trzy dziedziny</h2><p class="mute">Zielony pas na osi x to zawsze dziedzina.</p>
+        <div class="stack">
+          <div class="card">${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f: x => 0.5 * x + 1 }], xbar: { from: -10, to: 10 } })}${bq('f(x) = ½x + 1 → D = ℝ', 18)}<p class="mute" style="margin:0;text-align:center">Prosta: każdy x jest dozwolony, cała oś.</p></div>
+          <div class="card">${plot({ x: [-5, 5], y: [-4, 5], fns: [{ f: x => 1 / (x - 1) + 1 }], vlines: [{ x: 1 }], xbars: [{ from: -10, to: 1, openR: true }, { from: 1, to: 10, openL: true }] })}${bq('f(x) = 1/(x − 1) + 1 → D = ℝ ∖ {1}', 18)}<p class="mute" style="margin:0;text-align:center">Hiperbola: cała oś oprócz jednej „dziury” w x = 1.</p></div>
+          <div class="card">${plot({ x: [-5, 5], y: [-2, 4], fns: [{ f: x => Math.sqrt(x + 3), from: -3 }], xbar: { from: -3, to: 10 } })}${bq('f(x) = √(x + 3) → D = [−3, +∞)', 18)}<p class="mute" style="margin:0;text-align:center">Pierwiastek: dziedzina zaczyna się w punkcie −3.</p></div>
+        </div>` },
     { html: `<h2>Dziedzina: dozwolone wejścia</h2>
         ${bitSay('Dziedzina to <b>lista liczb, które wolno wrzucić</b> do funkcji. Jak automat, który przyjmuje tylko monety: wrzucisz guzik, to się zatnie. Wybierz x i sprawdź maszynę f(x) = 6 / (x − 2).')}
         <div class="card">${slider('dx', 'x', -4, 6, 1, 0)}<div id="dm"></div></div>`,
@@ -113,6 +133,42 @@ export const TRAININGS4 = {
         const draw = () => { $('#sh', el).innerHTML = plot({ x: [-5, 6], y: [-3, 5], fns: [{ f, from: -3, to: 4 }], pts: [{ x: -3, y: f(-3), color: C.graph, r: 5 }, { x: 4, y: f(4), color: C.graph, r: 5 }], ...(on ? { xbar: { from: -3, to: 4 } } : {}) }) + (on ? bq('D = [−3, 4]', 22) : ''); $('#shb', el).textContent = on ? 'Zgaś' : 'Zaświeć latarkę'; };
         $('#shb', el).onclick = () => { sfx.tap(); on = !on; draw(); };
         draw();
+      } },
+    { html: `<h2>Jak wyznaczyć dziedzinę: 4 kroki</h2><div class="stack">
+        ${rule('1', '<b>Skanuj wzór</b> i szukaj niebezpiecznych miejsc: ułamek z x w mianowniku, pierwiastek, logarytm.')}
+        ${rule('2', '<b>Zapisz warunek</b> dla każdego: mianownik ≠ 0, pod pierwiastkiem ≥ 0, pod logarytmem &gt; 0.')}
+        ${rule('3', '<b>Rozwiąż</b> każdy warunek jak równanie lub nierówność.')}
+        ${rule('4', '<b>Połącz</b> warunki (muszą być spełnione wszystkie naraz) i zapisz D.')}</div>
+        ${bitSay('Brak niebezpiecznych miejsc? Wtedy D = ℝ, czyli wszystkie liczby rzeczywiste.')}` },
+    { html: `<h2>Skaner wzoru</h2><p class="mute">Wybierz wzór i klikaj kroki. Niebezpieczne miejsca podświetlą się na czerwono.</p>
+        <div class="row" style="justify-content:center" id="scs"><button class="btn alt" data-i="0">${fmt('√(x + 3) / (x − 1)')}</button><button class="btn alt" data-i="1">${fmt('5 / (x + 2)')}</button><button class="btn alt" data-i="2">log₂(x − 4)</button><button class="btn alt" data-i="3">${fmt('2x^2 − 5')}</button></div>
+        <div class="card"><div id="sc"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="scb">Następny krok</button><button class="btn alt" id="scr">Od nowa</button></div></div>`,
+      init(el) {
+        const D = (t, c = '') => `<span class="dang ${c}">${t}</span>`;
+        const EX = [
+          { f: `f(x) = ${D('√(x + 3)')} / ${D('(x − 1)')}`, warn: 'Dwa niebezpieczne miejsca: <b>pierwiastek</b> i <b>mianownik</b>.',
+            cond: ['x + 3 ≥ 0 (pod pierwiastkiem)', 'x − 1 ≠ 0 (mianownik)'], sol: ['x ≥ −3', 'x ≠ 1'], D: 'D = [−3, 1) ∪ (1, +∞)',
+            plotO: { x: [-5, 5], y: [-4, 5], fns: [{ f: x => Math.sqrt(x + 3) / (x - 1), from: -3 }], vlines: [{ x: 1 }], xbars: [{ from: -3, to: 1, openR: true }, { from: 1, to: 10, openL: true }] },
+            join: 'Oba warunki naraz: od −3 w prawo, ale z „dziurą” w 1.' },
+          { f: `f(x) = 5 / ${D('(x + 2)')}`, warn: 'Jedno niebezpieczne miejsce: <b>mianownik</b>.', cond: ['x + 2 ≠ 0'], sol: ['x ≠ −2'], D: 'D = ℝ ∖ {−2}',
+            plotO: { x: [-6, 4], y: [-5, 5], fns: [{ f: x => 5 / (x + 2) }], vlines: [{ x: -2 }], xbars: [{ from: -10, to: -2, openR: true }, { from: -2, to: 10, openL: true }] }, join: 'Cała oś oprócz −2.' },
+          { f: `f(x) = log₂${D('(x − 4)')}`, warn: 'Jedno niebezpieczne miejsce: <b>logarytm</b>.', cond: ['x − 4 &gt; 0'], sol: ['x &gt; 4'], D: 'D = (4, +∞)',
+            plotO: { x: [-2, 10], y: [-3, 4], fns: [{ f: x => Math.log2(x - 4), from: 4.02 }], vlines: [{ x: 4 }], xbar: { from: 4, to: 12, openL: true } }, join: 'Od 4 w prawo, bez czwórki (bo &gt;, a nie ≥).' },
+          { f: 'f(x) = 2x² − 5', warn: 'Brak ułamka z x w mianowniku, pierwiastka i logarytmu. <b>Nic nie jest niebezpieczne!</b>', cond: [], sol: [], D: 'D = ℝ',
+            plotO: { x: [-4, 4], y: [-6, 6], fns: [{ f: x => 2 * x * x - 5 }], xbar: { from: -10, to: 10 } }, join: 'Każdą liczbę wolno wstawić.' },
+        ];
+        const run = i => {
+          const e = EX[i];
+          steps(el, 'sc', [
+            `<div class="bigq" style="font-size:24px">${e.f.replace(/<span class="dang ">/g, '<span class="dang off">')}</div>`,
+            `<b>1. Skanuj:</b> <div class="bigq" style="font-size:24px">${e.f}</div>${e.warn}`,
+            `<b>2. Warunki:</b> ${e.cond.length ? e.cond.map(c => `<div class="eqline" style="font-size:20px">${c}</div>`).join('') : 'brak warunków'}`,
+            `<b>3. Rozwiązania:</b> ${e.sol.length ? e.sol.map(c => `<div class="eqline" style="font-size:20px;color:var(--ink)">${c}</div>`).join('') : '—'}`,
+            `<b>4. Łączę:</b> ${e.join}${plot(e.plotO)}${bq(e.D, 22)}`,
+          ]);
+        };
+        $$('#scs button', el).forEach(b => b.onclick = () => { sfx.tap(); run(+b.dataset.i); });
+        run(0);
       } },
     { html: `<h2>Ściąga: dziedzina</h2><div class="stack">
         ${rule('÷', 'Mianownik ≠ 0 → wyrzuć liczby zerujące mianownik.')}${rule('√', 'Pod pierwiastkiem ≥ 0.')}${rule('log', 'Pod logarytmem > 0.')}

@@ -43,6 +43,10 @@
 - Nierówności kwadratowe: co znaczy „nad osią” (suwak z punktem na paraboli, kolory nad/pod/na osi), „odpowiedzią są iksy” (cień zielonych kawałków na oś x), lepsze podpowiedzi w walce.
 - Przycisk „Zgłoś problem” w nagłówku każdego ekranu (`js/feedback.js`): krótki opis + kontekst ekranu i zadania, wysyłka przez FormSubmit na projektlisianora+zgloszenia@gmail.com; w Gmailu etykieta „Lisia Matma – zgłoszenia” (filtr do ustawienia ręcznie). Pierwsze zgłoszenie ze strony gry wymaga aktywacji linkiem z maila FormSubmit.
 
+## Aktualizacja 16.12.2026 (2)
+- Dziedzina: dokładna definicja z zaznaczeniem na wykresie (pionowe kreski → zielony pas na osi x), porównanie 3 funkcji, metoda 4 kroków, skaner wzoru (podświetla niebezpieczne miejsca), walka „krok po kroku” (`domainStepTask`: co niebezpieczne → warunek → D) w funkcja/m2, wymierna/m2 i bossie.
+- „Po co mi to?”: każda z 43 lekcji zaczyna się historią lisa z konkretnymi liczbami (`js/content/why.js`, pierwszy slajd treningu). W historiach krain 2 dokładne przykłady zamiast listy haseł.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

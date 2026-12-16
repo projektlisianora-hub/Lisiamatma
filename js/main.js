@@ -250,7 +250,7 @@ function story(r) {
       <div class="skyline">${skyline(r.color)}<div class="t"><h1>${r.name}</h1><div class="sub">${r.sub}</div></div></div>
       <div class="foxstory">${foxSVG(150, last ? 'wow' : 'ok', foxLook())}</div>
       ${last
-        ? bitSay(`Po co to wszystko? W życiu przyda Ci się do:<div class="chips lifechips">${r.life.map(x => `<span>${x}</span>`).join('')}</div>`, 'good', 'wow')
+        ? bitSay(`Po co to wszystko? Dwa przykłady z życia:<div class="lifeex">${r.life.map(x => `<p>${x}</p>`).join('')}</div><span class="mute">Przed każdą lekcją opowiem Ci jeszcze jedną historię.</span>`, 'good', 'wow')
         : bitSay(fill(r.story[k]))}
       <div class="dots" style="margin:14px 0">${Array.from({ length: n + 1 }, (_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="row" style="flex-wrap:nowrap">${k > 0 ? '<button class="btn alt" id="sp" aria-label="Wstecz">←</button>' : ''}

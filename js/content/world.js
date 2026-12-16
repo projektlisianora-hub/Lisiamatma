@@ -145,7 +145,7 @@ export const REGIONS = [
       'Z sieci uciekły <b>cyber-potwory</b> i mieszają w rachunkach. Sklepy źle wydają resztę, a pociągi jeżdżą nie o czasie.',
       'Żeby je pokonać, potrzebujesz podstaw: tabliczki mnożenia, działań pisemnych, ułamków. To narzędzia, z których korzystasz każdego dnia.',
     ],
-    life: ['reszta w sklepie', 'przepis na 6 osób zamiast 4', 'podział rachunku', 'sprawdzanie promocji'],
+    life: ['<b>Zakupy:</b> 3 zeszyty po 4,50 zł i długopis za 2 zł to 15,50 zł. Płacisz 20 zł i od razu wiesz, że reszta to 4,50 zł.', '<b>Kuchnia:</b> przepis na 4 osoby, a gości jest 6. Mnożysz każdy składnik przez 6/4 = 1,5: z 200 g mąki robi się 300 g.'],
     lessons: [
       { id: 'liczby', lvl: 'kl. 4', life: 'Ceny, pensje, numery kont: liczby z wieloma cyframi czytasz codziennie.', name: 'Liczby i system dziesiątkowy', stages: [T,
         Q('m1', 'cyfrowiec', 'liczby.place', 6, { tip: 'Każde miejsce w liczbie jest 10 razy większe od miejsca po prawej.' }),
@@ -200,7 +200,7 @@ export const REGIONS = [
       'Matematycy z całego świata rozumieją się bez tłumacza, bo używają tych samych słów i znaków: <b>iloraz, ℝ, ∈, przedział</b>. To ich wspólny język.',
       'Potwory Archiwum pomieszały etykiety, żeby nikt nie mógł czytać zadań. Bez tych słów trudniejsze krainy będą jak tekst w obcym języku.',
     ],
-    life: ['czytanie zadań i instrukcji', 'filtry „od–do” w sklepach i arkuszach', 'programowanie: liczby całkowite i z przecinkiem', 'matura i studia'],
+    life: ['<b>Zadania i instrukcje:</b> „iloraz”, „różnica”, „przedział domknięty”. Kto zna te słowa, czyta zadanie jak zwykły tekst, a nie szyfr.', '<b>Filtry w sklepie:</b> „cena od 50 do 100 zł” to przedział [50, 100]. Arkusze kalkulacyjne i bazy danych filtrują tak samo.'],
     lessons: [
       { id: 'nazwy', lvl: 'kl. 4–6', life: 'Treść każdego zadania i instrukcji używa tych słów.', name: 'Nazwy w matematyce', stages: [T,
         Q('m1', 'nazywacz', 'arch.nazwy1', 6, { tip: 'Suma (+), różnica (−), iloczyn (×), iloraz (:). Odjemna to liczba, od której odejmujemy.' }),
@@ -225,7 +225,7 @@ export const REGIONS = [
       'Potęgi opisują rzeczy ogromne i malutkie: odległość do gwiazd, rozmiar wirusa, pamięć telefonu w gigabajtach.',
       '<b>Pierwiastki</b> działają w drugą stronę: z pola kwadratu odczytasz jego bok. <b>Logarytmy</b> odpowiadają na pytanie „ile razy trzeba mnożyć?”.',
     ],
-    life: ['procent składany w banku', 'bity i bajty w komputerze', 'skala trzęsień ziemi i decybele', 'pH w chemii', 'przekątna ekranu'],
+    life: ['<b>Oszczędności:</b> 1000 zł na lokacie 10% rocznie po 10 latach to 1000 · 1,1^10 ≈ 2594 zł. Odsetki rosną jak potęga.', '<b>Komputer:</b> 1 GB to 2^30 bajtów. Każdy dodatkowy bit adresu podwaja pamięć, dlatego pojemności to 64, 128, 256 GB.'],
     lessons: [
       { id: 'potegi', lvl: 'kl. 7', life: 'Pole pokoju 4 m × 4 m to 4² = 16 m².', name: 'Potęga i jej znak', stages: [T,
         Q('m1', 'kwadratus', 'wieze.pot1', 6, { tip: 'Potęga to mnożenie przez siebie: 3^4 = 3·3·3·3. Minus przed nawiasem a w nawiasie to co innego!' }),
@@ -259,7 +259,7 @@ export const REGIONS = [
       'Równanie działa jak <b>waga</b>: obie strony muszą ważyć tyle samo. Co zrobisz z jedną stroną, musisz zrobić z drugą.',
       'Nauczysz się też liczyć procenty i przekształcać wzory, czyli matematyki, której dorośli używają najczęściej.',
     ],
-    life: ['porównywanie ofert i abonamentów', 'rabaty, podwyżki, podatki', 'oprocentowanie kredytu i lokaty', 'czas podróży i prędkość', 'wzory w fizyce i chemii'],
+    life: ['<b>Abonamenty:</b> A za 20 zł + 2 zł/GB czy B za 40 zł + 1 zł/GB? Jedno równanie pokazuje, że przy 20 GB kosztują tyle samo (60 zł).', '<b>Podróż:</b> 240 km w 3 godziny. Z wzoru s = v · t wyliczasz v = 240 / 3 = 80 km/h.'],
     lessons: [
       { id: 'wyrazenia', lvl: 'kl. 7', life: 'Arkusz kalkulacyjny liczy właśnie wyrażenia: cena × ilość + dostawa.', name: 'Wyrażenia algebraiczne', stages: [T,
         Q('m1', 'literak', 'lab.wyr1', 6, { tip: 'Podstawiając liczbę ujemną, zawsze wstaw ją w nawias.' }),
@@ -293,14 +293,14 @@ export const REGIONS = [
       'Po awarii wykresy się splątały: drogi urywają się w pół drogi, mosty kończą się w powietrzu, a windy jeżdżą w nieskończoność. Mieszkańcy zapomnieli nawet, jak nazywają się części wykresu.',
       'Dlatego zaczniemy od <b>słownika</b>. Potem naprawimy proste, parabole i hiperbole. Funkcja to po prostu <b>przepis</b>: wrzucasz x, dostajesz y.',
     ],
-    life: ['cennik taksówki i abonamentu (funkcja liniowa)', 'tor lotu piłki i strumień fontanny (parabola)', 'czas podróży a prędkość (hiperbola)', 'wzrost oszczędności i liczby obserwujących (wykładnicza)', 'wykresy w wiadomościach i na giełdzie'],
+    life: ['<b>Taksówka:</b> 8 zł startu i 3 zł za km to funkcja y = 3x + 8. Za 12 km płacisz 44 zł, a z wykresu od razu widać każdą cenę.', '<b>Piłka:</b> kopnięta w górę leci po paraboli h = −5t² + 20t. Najwyżej jest po 2 s (20 m), a ziemi dotknie po 4 s.'],
     lessons: [
       { id: 'slownikf', lvl: 'kl. 8 i liceum kl. 1', life: 'Wykresy w wiadomościach, aplikacjach i grach używają tych samych pojęć.', name: 'Słownik funkcji', stages: [T,
         Q('m1', 'slownikus', 'fun.slownik1', 6, { tip: 'Miejsce zerowe: przecięcie z osią x. Wierzchołek: dno lub szczyt paraboli. Asymptota: linia, do której wykres się zbliża.' }),
         Q('m2', 'definiak', 'fun.slownik2', 6, { tip: 'Dziedzina to iksy (argumenty), zbiór wartości to igreki (wartości).' })] },
       { id: 'funkcja', lvl: 'kl. 8 i liceum kl. 1', life: 'Aplikacja pogodowa: godzina to x, temperatura to y.', name: 'Czym jest funkcja', stages: [T,
         Q('m1', 'odczytor', 'fun.poj1', 6, { tip: 'f(a): znajdź a na osi x, idź pionowo do wykresu, odczytaj wysokość.' }),
-        Q('m2', 'dziedzinak', 'fun.poj2', 6, { tip: 'Trzy zakazy: mianownik ≠ 0, pod pierwiastkiem ≥ 0, pod logarytmem > 0. Z wykresu: cień na oś x.' })] },
+        Q('m2', 'dziedzinak', 'fun.poj2', 6, { tip: 'Skanuj wzór → zapisz warunek → rozwiąż → połącz. Zakazy: mianownik ≠ 0, pod pierwiastkiem ≥ 0, pod logarytmem > 0.' })] },
       { id: 'liniowa', lvl: 'kl. 8 i liceum kl. 1', life: 'Taksówka: opłata startowa (b) plus cena za kilometr (a) razy liczba kilometrów.', name: 'Funkcja liniowa', stages: [T,
         Q('m1', 'prostak', 'fun.lin1', 6, { tip: 'y = ax + b: a mówi, jak stromo (i czy rośnie), b mówi, gdzie wykres przecina oś y.' }),
         Q('m2', 'nachylak', 'fun.lin2', 6, { tip: 'Odczytaj b z osi y, potem policz, o ile rośnie y na jeden krok w prawo.' })] },
@@ -329,7 +329,7 @@ export const REGIONS = [
       'Chronometr {fox} potrzebuje dokładnego kąta i fali sygnału, żeby trafić w rok 2026. Ale anteny są przekrzywione, a fale sygnałów się poplątały.',
       'Trygonometria to sztuka liczenia kątów i odległości bez mierzenia ich wprost. Zaczniemy od jednego trójkąta, a skończymy na falach i funkcjach odwrotnych.',
     ],
-    life: ['wysokość budynku lub drzewa z cienia', 'nawigacja GPS i mapy', 'fale dźwiękowe i muzyka', 'grafika 3D w grach', 'budownictwo: kąt nachylenia dachu i podjazdu'],
+    life: ['<b>Wysokość drzewa:</b> stoisz 20 m od pnia i widzisz czubek pod kątem 35°. 20 · tg 35° ≈ 14 m, bez drabiny.', '<b>Dźwięk:</b> ton „a” to sinusoida drgająca 440 razy na sekundę. Głośniki, muzyka i prąd w gniazdku to fale sinusa.'],
     lessons: [
       { id: 'trojkat', lvl: 'kl. 8 i liceum kl. 1', life: 'Długość drabiny potrzebnej do okna na 2. piętrze.', name: 'Trygonometria w trójkącie', stages: [T,
         Q('m1', 'trojkacik', 'tryg.troj1', 6, { tip: 'sin = przeciwległa / przeciwprostokątna, cos = przyległa / przeciwprostokątna, tg = przeciwległa / przyległa.' }),

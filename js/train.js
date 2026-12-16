@@ -8,6 +8,7 @@ import { TRAININGS2 } from './content/training2.js';
 import { TRAININGS3 } from './content/training3.js';
 import { TRAININGS4 } from './content/training4.js';
 import { TRAININGS5 } from './content/training5.js';
+import { WHY } from './content/why.js';
 
 // Demo, które liczy wyrażenie krok po kroku po naciśnięciu przycisku.
 function demo(el, text, note) {
@@ -44,7 +45,7 @@ const why = (t, i) => {
 };
 
 export function training(view, { lesson, next }) {
-  const slides = TRAININGS[lesson.id] || TRAININGS2[lesson.id] || TRAININGS3[lesson.id] || TRAININGS4[lesson.id] || TRAININGS5[lesson.id] || [
+  const slides = [...(TRAININGS[lesson.id] || TRAININGS2[lesson.id] || TRAININGS3[lesson.id] || TRAININGS4[lesson.id] || TRAININGS5[lesson.id] || [
     {
       html: `${bitSay(`Hej, tu <b>${foxName()}</b>. Potwory z Neon City zastawiają jedną pułapkę: <b>kolejność działań</b>. Sprawdźmy, czy dasz się złapać.`)}
         <div class="card" style="text-align:center"><p class="mute" style="margin:0">Ile to jest?</p>${exprHTML(E.parse('2 + 3 × 4'))}
@@ -87,13 +88,13 @@ export function training(view, { lesson, next }) {
         </div>
         ${bitSay('W walce najpierw klikasz <b>znak działania</b>, które liczysz, potem wybierasz wynik. Szybka odpowiedź (zanim zniknie pasek czasu) = <b>cios krytyczny</b>. Czas nie odbiera tarcz, tylko błędy. Poziom trudności zmienisz na ekranie lekcji.', '', 'wow')}`,
     },
-  ];
+  ])];
 
+  if (WHY[lesson.id]) slides.unshift({ html: `<h2>Po co mi to?</h2><div class="whyc">${bitSay(WHY[lesson.id], '', 'wow')}</div>` });
   let k = 0;
   const draw = () => {
     const s = slides[k];
     view.innerHTML = `<a class="back" href="#lekcja-${lesson.id}">← ${lesson.name}</a>
-      ${k === 0 && lesson.life ? `<div class="life"><b>W życiu:</b> ${lesson.life}</div>` : ''}
       <div class="slide">${s.html}</div>
       <div class="dots" style="margin:18px 0 12px">${slides.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="row" style="flex-wrap:nowrap">

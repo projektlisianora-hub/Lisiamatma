@@ -115,6 +115,27 @@ function domainGraphQ() {
     choice('Odczytaj dziedzinę z wykresu.', `ℝ ∖ {${signed(p)}}`, [`(${signed(p)}, +∞)`, 'ℝ', `ℝ ∖ {1}`],
       `Wykres istnieje wszędzie oprócz x = ${signed(p)} (tam jest asymptota): <b>ℝ ∖ {${signed(p)}}</b>.`));
 }
+// Dziedzina krok po kroku: co niebezpieczne → warunek → dziedzina
+const DANGER = ['ułamek z x w mianowniku', 'pierwiastek', 'logarytm', 'nic, każdy x jest dozwolony'];
+export function domainStepTask(scale = 1) {
+  const p = rnd(-6, 6) || 3, q = rnd(-6, 6), t = pick(scale > 1 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]);
+  const xm = v => `x ${v > 0 ? '−' : '+'} ${Math.abs(v)}`;
+  let f, dang, cond, condW, D, DW, why;
+  if (t === 0) { f = `f(x) = 4 / (${xm(p)})`; dang = DANGER[0]; cond = `${xm(p)} ≠ 0`; condW = [`${xm(p)} ≥ 0`, `${xm(p)} > 0`, `${xm(p)} = 0`]; D = `ℝ ∖ {${signed(p)}}`; DW = [`(${signed(p)}, +∞)`, `ℝ ∖ {${signed(-p)}}`, 'ℝ']; why = `mianownik nie może być zerem, więc x ≠ ${signed(p)}`; }
+  if (t === 1) { f = `f(x) = √(${xm(p)})`; dang = DANGER[1]; cond = `${xm(p)} ≥ 0`; condW = [`${xm(p)} ≠ 0`, `${xm(p)} > 0`, `${xm(p)} ≤ 0`]; D = `[${signed(p)}, +∞)`; DW = [`(${signed(p)}, +∞)`, `(−∞, ${signed(p)}]`, `ℝ ∖ {${signed(p)}}`]; why = `pod pierwiastkiem ≥ 0, więc x ≥ ${signed(p)}`; }
+  if (t === 2) { f = `f(x) = log₂(${xm(p)})`; dang = DANGER[2]; cond = `${xm(p)} > 0`; condW = [`${xm(p)} ≥ 0`, `${xm(p)} ≠ 0`, `${xm(p)} < 0`]; D = `(${signed(p)}, +∞)`; DW = [`[${signed(p)}, +∞)`, `ℝ ∖ {${signed(p)}}`, `(−∞, ${signed(p)})`]; why = `pod logarytmem > 0, więc x > ${signed(p)}`; }
+  if (t === 3) { const a = rnd(2, 5), b = rnd(-9, 9); f = `f(x) = ${a}x^2 ${b >= 0 ? '+' : '−'} ${Math.abs(b)}x`; dang = DANGER[3]; cond = 'brak warunków'; condW = ['x ≠ 0', 'x ≥ 0', 'x > 0']; D = 'ℝ'; DW = ['(0, +∞)', 'ℝ ∖ {0}', '[0, +∞)']; why = 'we wzorze nie ma mianownika z x, pierwiastka ani logarytmu, więc każdy x jest dozwolony'; }
+  if (t === 4) { let r = q; if (r <= p) r = p + rnd(1, 4); f = `f(x) = √(${xm(p)}) / (${xm(r)})`; dang = 'pierwiastek i mianownik'; cond = `${xm(p)} ≥ 0 oraz ${xm(r)} ≠ 0`; condW = [`${xm(p)} > 0 oraz ${xm(r)} ≠ 0`, `${xm(p)} ≥ 0`, `${xm(r)} ≠ 0`]; D = `[${signed(p)}, ${signed(r)}) ∪ (${signed(r)}, +∞)`; DW = [`[${signed(p)}, +∞)`, `ℝ ∖ {${signed(r)}}`, `(${signed(p)}, ${signed(r)})`]; why = `x ≥ ${signed(p)} i jednocześnie x ≠ ${signed(r)}`; }
+  const dangOpts = t === 4 ? ['pierwiastek i mianownik', 'tylko pierwiastek', 'tylko mianownik', DANGER[3]] : DANGER;
+  return {
+    steps: [
+      choice('Krok 1: co w tym wzorze jest niebezpieczne?', dang, dangOpts.filter(x => x !== dang), `Skanujesz wzór: <b>${dang}</b>. ${t === 3 ? 'Wtedy D = ℝ.' : 'To miejsce wymaga warunku.'}`),
+      choice('Krok 2: jaki warunek zapisujesz?', cond, condW, t === 3 ? 'Nie ma czego pilnować, więc <b>brak warunków</b>.' : `Zasada: mianownik ≠ 0, pod pierwiastkiem ≥ 0, pod logarytmem > 0. Tu: <b>${cond}</b>.`),
+      choice('Krok 3: jaka jest dziedzina?', D, DW, `${cap(why)}. <b>D = ${D}</b>.`),
+    ],
+    visual: k => `<div class="bigq">${f}</div>${k >= 3 ? `<div class="dstat" style="color:var(--lime)">D = ${D}</div>` : ''}`,
+  };
+}
 export function vertexTask(scale = 1) {
   const a = scale < 1 ? 1 : pick([1, -1, 2, -2]), p = rnd(-3, 3), q = rnd(-4, 4);
   const b = -2 * a * p, c = a * p * p + q;
@@ -271,7 +292,7 @@ export const GEN4 = {
   'fun.slownik1': mix(termPicQ, termPicQ, argValQ),
   'fun.slownik2': mix(termDefQ, termPicQ, monoQ),
   'fun.poj1': mix(readValueQ, readZeroQ, isFunctionQ),
-  'fun.poj2': mix(domainQ, domainQ, domainGraphQ, domainGraphQ, formulaValueQ),
+  'fun.poj2': mix(domainStepTask, domainStepTask, domainGraphQ, domainQ),
   'fun.lin1': mix(linCoefQ, linCoefQ, linZeroQ),
   'fun.lin2': mix(linGraphQ, linGraphQ, linZeroQ),
   'fun.kw1': vertexQ,
@@ -281,8 +302,8 @@ export const GEN4 = {
   'fun.nier1': quadIneqQ,
   'fun.nier2': mix(quadIneqQ, deltaSignQ),
   'fun.wym1': rationalQ,
-  'fun.wym2': mix(rationalQ, domainQ, domainGraphQ),
+  'fun.wym2': mix(rationalQ, domainStepTask, domainGraphQ),
   'fun.exp1': expLogQ,
   'fun.exp2': expLogQ,
-  'fun.boss': mix(termPicQ, readValueQ, domainQ, domainGraphQ, linGraphQ, linZeroQ, vertexTask, deltaTask, quadIneqQ, rationalQ, expLogQ),
+  'fun.boss': mix(termPicQ, readValueQ, domainStepTask, domainGraphQ, linGraphQ, linZeroQ, vertexTask, deltaTask, quadIneqQ, rationalQ, expLogQ),
 };

@@ -448,3 +448,10 @@ sup{font-size:.6em;line-height:0}
 .fbck{display:flex;gap:8px;align-items:center;font-size:14px}
 .fbck input{width:20px;height:20px;accent-color:var(--amber)}
 .fbctx{font-size:12px;background:var(--panel2);border-radius:10px;padding:6px 10px;max-height:60px;overflow:auto}
+.defcard{border-color:var(--lime);background:linear-gradient(120deg,#0f3a2a,var(--panel))}
+.dang{color:var(--red);background:#3a0f1f;border-radius:8px;padding:0 4px;box-shadow:0 0 10px #ff2e5b66}
+.dang.off{color:inherit;background:none;box-shadow:none}
+.whyc .bit{font-size:16px;line-height:1.55}
+.whyc b{color:var(--lime)}
+.lifeex p{margin:8px 0;padding:8px 10px;border-left:3px solid var(--lime);background:#0f3a2a55;border-radius:6px;line-height:1.45}
+.lifeex b{color:var(--lime)}
