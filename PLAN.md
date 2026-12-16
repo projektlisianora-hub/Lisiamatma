@@ -47,6 +47,12 @@
 - Dziedzina: dokładna definicja z zaznaczeniem na wykresie (pionowe kreski → zielony pas na osi x), porównanie 3 funkcji, metoda 4 kroków, skaner wzoru (podświetla niebezpieczne miejsca), walka „krok po kroku” (`domainStepTask`: co niebezpieczne → warunek → D) w funkcja/m2, wymierna/m2 i bossie.
 - „Po co mi to?”: każda z 43 lekcji zaczyna się historią lisa z konkretnymi liczbami (`js/content/why.js`, pierwszy slajd treningu). W historiach krain 2 dokładne przykłady zamiast listy haseł.
 
+## Aktualizacja 16.12.2026 (3)
+- Funkcja wymierna: od 1/x (tabelki) do hiperboli, znak a i ćwiartki, suwaki p/q, D/ZW/monotoniczność z pułapką „cała dziedzina”, wzór z wykresu, równanie krok po kroku, postać (bx + c)/(x − p) (poziom trudny). Nowe zadania: odczyt z wykresu, wzór z wykresu, równanie krokowe, monotoniczność, postać kanoniczna.
+- Funkcja wykładnicza: dodawanie vs mnożenie, dlaczego (0, 1), lustro 2ˣ i (1/2)ˣ, przesunięcia, równania (wspólna podstawa, wynik ułamkowy), nierówności (odwrócenie znaku), wzrost i zanik. Nowy potwór Potęgun.
+- Nowa lekcja „Funkcja logarytmiczna” (Logarytmir + nowy Logozaur): pytanie o wykładnik, odbicie 2ˣ, własności, podstawa, przesunięcia, dziedzina, równania i nierówności z dziedziną.
+- `fmt` rozumie wykładniki w nawiasach `^(x + 1)`; długie odpowiedzi w walce mają mniejszą czcionkę.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

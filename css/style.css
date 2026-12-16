@@ -455,3 +455,6 @@ sup{font-size:.6em;line-height:0}
 .whyc b{color:var(--lime)}
 .lifeex p{margin:8px 0;padding:8px 10px;border-left:3px solid var(--lime);background:#0f3a2a55;border-radius:6px;line-height:1.45}
 .lifeex b{color:var(--lime)}
+.choices.long button{font-size:19px}
+.choices.xlong{grid-template-columns:1fr}
+.choices.xlong button{font-size:17px;min-height:48px}

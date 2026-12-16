@@ -307,26 +307,167 @@ export const TRAININGS4 = {
         <div class="card">${plot({ x: [-4, 6], y: [-5, 6], fns: [{ f: x => -(x * x) + 2 * x + 3 }], shade: { f: x => -(x * x) + 2 * x + 3, from: -1, to: 3 } })}<b>a < 0, „> 0”: w środku</b></div></div>` },
   ],
   wymierna: [
-    { html: `${terms(['asymptota', 'dziedzina', 'wykres'])}${bitSay('Hiperbola f(x) = a / x ma dwie gałęzie i dwie <b>asymptoty</b>. Przesuwaj p i q: przesuwają się razem z asymptotami.')}
-        <div class="card">${slider('wa', 'a', -3, 3, 1, 1)}${slider('wp', 'p', -3, 3, 1, 1)}${slider('wq', 'q', -3, 3, 1, 1)}<div id="wp2"></div></div>`,
+    { html: `${terms(['asymptota', 'dziedzina', 'zbiór wartości', 'wykres'])}<h2>Od 1/x do hiperboli</h2><p class="mute">Zobacz, co robi f(x) = 1/x, gdy x rośnie i gdy zbliża się do zera.</p>${stepBox('hx')}`,
+      init(el) {
+        const T = (xs) => `<table class="ttab"><tr><th>x</th>${xs.map(x => `<td>${fmtN(x)}</td>`).join('')}</tr><tr><th>1/x</th>${xs.map(x => `<td>${fmtN(1 / x)}</td>`).join('')}</tr></table>`;
+        const P = o => plot({ x: [-6, 6], y: [-6, 6], fns: [{ f: x => 1 / x }], ...o });
+        steps(el, 'hx', [
+          '<b>Daleko od zera:</b> x rośnie, a 1/x maleje do zera, ale nigdy nim nie jest.' + T([1, 2, 4, 10, 100]),
+          '<b>Blisko zera:</b> x maleje do 0, a 1/x ucieka w górę.' + T([1, 0.5, 0.1, 0.01]),
+          'A x = 0? 1/0 nie istnieje. Wykres rozpada się na <b>dwie gałęzie</b>:' + P({}),
+          'Dwie „ściany”, do których wykres się zbliża, ale ich nie dotyka, to <b style="color:var(--red)">asymptoty</b>: pionowa x = 0 i pozioma y = 0.' + P({ vlines: [{ x: 0 }], hlines: [{ y: 0 }] }),
+        ]);
+      } },
+    { html: `<h2>Współczynnik a: gdzie leżą gałęzie</h2><div class="grid2">
+        <div class="card">${plot({ x: [-5, 5], y: [-5, 5], fns: [{ f: x => 2 / x }], vlines: [{ x: 0 }], hlines: [{ y: 0 }] })}${bq('a > 0', 18)}<p class="mute" style="margin:0">prawa góra i lewy dół, każda gałąź <b>maleje</b></p></div>
+        <div class="card">${plot({ x: [-5, 5], y: [-5, 5], fns: [{ f: x => -2 / x }], vlines: [{ x: 0 }], hlines: [{ y: 0 }] })}${bq('a < 0', 18)}<p class="mute" style="margin:0">lewa góra i prawy dół, każda gałąź <b>rośnie</b></p></div></div>
+        ${bitSay('Im większe |a|, tym gałęzie dalej od środka. Punkt (1, a) zawsze leży na wykresie a/x, bo a/1 = a.')}` },
+    { html: `<h2>Przesunięcie: p i q</h2>${bitSay('f(x) = a / (x − p) + q to hiperbola a/x przesunięta o p w bok i o q w górę. <b>Asymptoty jadą razem z nią.</b>')}
+        <div class="card">${slider('wa', 'a', -3, 3, 1, 2)}${slider('wp', 'p', -3, 3, 1, 1)}${slider('wq', 'q', -3, 3, 1, 1)}<div id="wp2"></div></div>`,
       init(el) { bindSliders(el, ['wa', 'wp', 'wq'], v => {
         const { wa: a, wp: p, wq: q } = v;
         $('#wp2', el).innerHTML = `<div class="bigq" style="font-size:22px">f(x) = ${a} / (x ${p >= 0 ? '−' : '+'} ${Math.abs(p)}) ${q >= 0 ? '+' : '−'} ${Math.abs(q)}</div>
-          ${a ? plot({ x: [-6, 6], y: [-5, 5], fns: [{ f: x => a / (x - p) + q }], vlines: [{ x: p }], hlines: [{ y: q }] }) : '<p class="mute">a = 0: to już nie hiperbola.</p>'}
-          <p class="mute" style="text-align:center;margin:0">Asymptoty: <b style="color:var(--red)">x = ${signed(p)}</b> i <b style="color:var(--red)">y = ${signed(q)}</b>. Dziedzina: x ≠ ${signed(p)}.</p>`;
+          ${a ? plot({ x: [-6, 6], y: [-5, 5], fns: [{ f: x => a / (x - p) + q }], vlines: [{ x: p }], hlines: [{ y: q }], pts: [{ x: p + 1, y: q + a, color: C.yint, label: `(${fmtN(p + 1)}, ${fmtN(q + a)})` }] }) : '<p class="mute">a = 0: to już nie hiperbola.</p>'}
+          <p class="mute" style="text-align:center;margin:0">Asymptoty: <b style="color:var(--red)">x = ${signed(p)}</b> i <b style="color:var(--red)">y = ${signed(q)}</b>. Żółty punkt: krok w prawo od asymptoty pionowej daje (p + 1, q + a).</p>`;
       }); } },
+    { html: `<h2>Wszystko z jednego wykresu</h2>${bq('f(x) = 2 / (x − 1) + 1', 22)}
+        ${card(plot({ x: [-5, 6], y: [-5, 6], fns: [{ f: x => 2 / (x - 1) + 1 }], vlines: [{ x: 1 }], hlines: [{ y: 1 }], xbars: [{ from: -10, to: 1, openR: true }, { from: 1, to: 10, openL: true }] }))}
+        <div class="stack">${rule('D', 'Dziedzina: ℝ ∖ {1} (zielony pas z dziurą pod asymptotą pionową)')}${rule('ZW', 'Zbiór wartości: ℝ ∖ {1} (wykres nigdy nie ma wysokości y = 1)')}${rule('↘', 'Maleje w (−∞, 1) i <b>osobno</b> w (1, +∞)')}</div>
+        ${bitSay('Pułapka! Nie pisz „maleje w całej dziedzinie”. f(0) = −1, a f(2) = 3: większy x dał większą wartość. Malenie działa tylko w każdym kawałku osobno.', 'warn')}` },
     { html: `<h2>Dziedzina funkcji wymiernej</h2>${stepBox('wd')}`,
       init(el) { steps(el, 'wd', [bq('f(x) = (x + 1) / (x − 4)'), '<b>1.</b> Mianownik nie może być zerem:' + bq('x − 4 ≠ 0'), bq('x ≠ 4'), '<b>Dziedzina:</b> wszystkie liczby rzeczywiste oprócz 4, czyli ℝ ∖ {4}.']); } },
+    { html: `<h2>Wzór z wykresu</h2>${stepBox('wz')}`,
+      init(el) {
+        const P = o => plot({ x: [-4, 7], y: [-5, 4], fns: [{ f: x => 2 / (x - 2) - 1 }], ...o });
+        steps(el, 'wz', [
+          'Masz wykres i szukasz wzoru f(x) = a / (x − p) + q.' + P({ pts: [{ x: 3, y: 1, color: C.yint, label: '(3, 1)' }] }),
+          '<b>1.</b> Odczytaj asymptoty: x = 2 i y = −1. Czyli p = 2, q = −1.' + P({ vlines: [{ x: 2 }], hlines: [{ y: -1 }], pts: [{ x: 3, y: 1, color: C.yint, label: '(3, 1)' }] }) + bq('f(x) = a / (x − 2) − 1', 20),
+          '<b>2.</b> Wstaw punkt (3, 1):' + bq('1 = a / (3 − 2) − 1', 20) + bq('1 = a − 1', 20),
+          '<b>3.</b> a = 2. Gotowe:' + bq('f(x) = 2 / (x − 2) − 1', 22),
+        ]);
+      } },
+    { html: `<h2>Równanie z hiperbolą</h2>${stepBox('wr')}`,
+      init(el) { steps(el, 'wr', [
+        bq('6 / (x − 2) + 1 = 4'),
+        '<b>1.</b> Przenieś 1 na prawo. Zostaje sam ułamek:' + bq('6 / (x − 2) = 3'),
+        '<b>2.</b> 6 podzielone przez coś daje 3. To „coś” to 6 : 3 = 2:' + bq('x − 2 = 2'),
+        '<b>3.</b> Wynik:' + bq('x = 4') + 'Sprawdź dziedzinę: x ≠ 2, więc 4 pasuje. Sprawdzenie: 6/2 + 1 = 4 ✓',
+      ]); } },
+    { html: `<h2>Poziom wyżej: (bx + c) / (x − p)</h2><p class="mute">Tak wygląda wiele zadań maturalnych. Trzeba to sprowadzić do postaci a / (x − p) + q.</p>${stepBox('wk')}`,
+      init(el) { steps(el, 'wk', [
+        bq('f(x) = (2x + 1) / (x − 3)', 22),
+        '<b>1.</b> W liczniku „zrób” mianownik pomnożony przez 2:' + bq('2x + 1 = 2(x − 3) + 7', 20) + '<span class="mute">bo 2(x − 3) = 2x − 6, a do 2x + 1 brakuje 7.</span>',
+        '<b>2.</b> Rozbij ułamek na dwa:' + bq('2(x − 3) / (x − 3) + 7 / (x − 3)', 18) + bq('= 2 + 7 / (x − 3)', 20),
+        '<b>3.</b> Postać kanoniczna: a = 7, p = 3, q = 2. Asymptoty: x = 3 i y = 2.' + plot({ x: [-4, 10], y: [-6, 10], fns: [{ f: x => 7 / (x - 3) + 2 }], vlines: [{ x: 3 }], hlines: [{ y: 2 }] }),
+      ]); } },
+    { html: `<h2>Ściąga</h2><div class="stack">
+        ${rule('x = p', 'asymptota pionowa: mianownik = 0')}${rule('y = q', 'asymptota pozioma')}${rule('a', 'a > 0: gałęzie prawa-góra i lewa-dół; a < 0: odwrotnie')}${rule('D, ZW', 'D = ℝ ∖ {p}, ZW = ℝ ∖ {q}')}${rule('=', 'równanie: przenieś q, policz mianownik, wylicz x, sprawdź x ≠ p')}</div>` },
   ],
   wykladnicza: [
-    { html: `${terms(['wykres', 'przecięcie z osią y', 'asymptota'])}${bitSay('f(x) = aˣ rośnie lawinowo, gdy a > 1, a maleje, gdy 0 < a < 1. Zawsze przechodzi przez (0, 1).')}
+    { html: `${terms(['wykres', 'przecięcie z osią y', 'asymptota', 'zbiór wartości'])}<h2>Dodawanie kontra mnożenie</h2>
+        <div class="card"><table class="ttab"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td><td>5</td><td>10</td></tr><tr><th>2x</th><td>0</td><td>2</td><td>4</td><td>6</td><td>10</td><td>20</td></tr><tr><th style="color:var(--pink)">2ˣ</th><td>1</td><td>2</td><td>4</td><td>8</td><td>32</td><td>1024</td></tr></table>
+        ${plot({ x: [-1, 6], y: [-1, 20], fns: [{ f: x => 2 * x, color: '#ffffff88' }, { f: x => 2 ** x, color: C.graph2 }] })}</div>
+        ${bitSay('2x dodaje 2 za każdym krokiem. 2ˣ <b>mnoży przez 2</b> za każdym krokiem. Na początku idą łeb w łeb, ale przy x = 10 jest już 20 kontra 1024. To jest wzrost wykładniczy.')}` },
+    { html: `<h2>Dlaczego zawsze (0, 1)?</h2>${stepBox('e1')}`,
+      init(el) {
+        const xs = [-3, -2, -1, 0, 1, 2, 3], P = o => plot({ x: [-4, 4], y: [-1, 9], fns: [{ f: x => 2 ** x }], ...o });
+        steps(el, 'e1', [
+          'Idziesz w lewo, czyli <b>dzielisz przez 2</b>:' + `<table class="ttab"><tr><th>x</th>${xs.map(x => `<td>${x}</td>`).join('').replace(/-/g, '−')}</tr><tr><th>2ˣ</th>${['1/8', '1/4', '1/2', '1', '2', '4', '8'].map(v => `<td>${fmt(v)}</td>`).join('')}</tr></table>`,
+          'Przy x = 0 zostaje <b>1</b>, bo a⁰ = 1 dla każdej podstawy. Dlatego każdy wykres aˣ przechodzi przez (0, 1).' + P({ pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)' }] }),
+          'W lewo dzielisz przez 2 bez końca: 1/8, 1/16, 1/32… Wartości są coraz bliżej zera, ale <b>nigdy nim nie są</b>. Oś x (y = 0) to <b style="color:var(--red)">asymptota</b>.' + P({ hlines: [{ y: 0 }], pts: [{ x: 0, y: 1, color: C.yint }] }),
+          'Wniosek: 2ˣ jest zawsze dodatnie. Zbiór wartości: <b>(0, +∞)</b>.' + P({ hlines: [{ y: 0 }], ybar: { from: 0, to: 20, openL: true } }),
+        ]);
+      } },
+    { html: `<h2>Podstawa a: rośnie czy maleje?</h2>${bitSay('Przesuń suwak. Gdy a > 1, wykres rośnie. Gdy 0 < a < 1, maleje. Punkt (1, a) zdradza podstawę.')}
         <div class="card">${slider('ea', 'a', 0.25, 3, 0.25, 2)}<div id="ep"></div></div>`,
       init(el) { bindSliders(el, ['ea'], v => {
         const a = v.ea;
-        $('#ep', el).innerHTML = `${plot({ x: [-4, 4], y: [-1, 8], fns: [{ f: x => a ** x }], hlines: [{ y: 0 }], pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)' }] })}
-          <p class="mute" style="text-align:center;margin:0">${a > 1 ? 'a > 1: <b>rośnie</b> (odsetki, wirusy, obserwujący)' : a < 1 ? '0 < a < 1: <b>maleje</b> (rozpad, stygnięcie herbaty)' : 'a = 1: funkcja stała'}</p>`;
+        $('#ep', el).innerHTML = `${plot({ x: [-4, 4], y: [-1, 8], fns: [{ f: x => a ** x }], hlines: [{ y: 0 }], pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)' }, { x: 1, y: a, color: C.vertex, label: `(1, ${fmtN(a)})` }] })}
+          <p class="mute" style="text-align:center;margin:0">${a > 1 ? 'a > 1: <b>rośnie</b> (odsetki, wirale, bakterie)' : a < 1 ? '0 < a < 1: <b>maleje</b> (rozpad leku, stygnięcie herbaty)' : 'a = 1: 1ˣ = 1, funkcja stała. Nie liczy się jako wykładnicza.'}</p>`;
       }); } },
-    { html: `<h2>Logarytm: odwrotność potęgi</h2><p class="mute">Wykres log₂ x to wykres 2ˣ odbity względem prostej y = x. Rośnie coraz wolniej, a dziedzina to x > 0.</p>
-        ${card(plot({ x: [-3, 6], y: [-3, 6], fns: [{ f: x => 2 ** x }, { f: x => Math.log2(x), from: 0.05, color: C.graph2 }, { f: x => x, color: '#ffffff44', dash: true }], pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)', dx: -50 }, { x: 1, y: 0, color: C.zero, label: '(1, 0)', dy: 18 }] }) + '<p style="margin:0;text-align:center"><span style="color:var(--cyan)">━ 2ˣ</span> &nbsp; <span style="color:var(--pink)">━ log₂ x</span></p>')}` },
+    { html: `<h2>2ˣ i (1/2)ˣ to lustrzane odbicia</h2>${card(plot({ x: [-4, 4], y: [-1, 9], fns: [{ f: x => 2 ** x }, { f: x => 0.5 ** x, color: C.graph2 }], vlines: [{ x: 0, color: '#ffffff44' }], pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)' }] }) + '<p style="margin:0;text-align:center"><span style="color:var(--cyan)">━ 2ˣ</span> &nbsp; <span style="color:var(--pink)">━ (1/2)ˣ</span></p>')}
+        ${bitSay('(1/2)ˣ = 2^(−x). Dlatego wykres to 2ˣ odbite względem osi y. Rośnie zamienia się w maleje.')}` },
+    { html: `<h2>Przesunięcia</h2>${bitSay('f(x) = 2^(x − p) + q: p przesuwa w bok, q w górę. Asymptota y = q jedzie razem z q.')}
+        <div class="card">${slider('xp', 'p', -3, 3, 1, 0)}${slider('xq', 'q', -3, 3, 1, 0)}<div id="xpl"></div></div>`,
+      init(el) { bindSliders(el, ['xp', 'xq'], v => {
+        const { xp: p, xq: q } = v;
+        $('#xpl', el).innerHTML = `<div class="bigq" style="font-size:22px">${fmt(`f(x) = 2^(x ${p >= 0 ? '−' : '+'} ${Math.abs(p)}) ${q >= 0 ? '+' : '−'} ${Math.abs(q)}`)}</div>
+          ${plot({ x: [-5, 5], y: [-4, 8], fns: [{ f: x => 2 ** (x - p) + q }], hlines: [{ y: q }], pts: [{ x: p, y: 1 + q, color: C.yint, label: `(${fmtN(p)}, ${fmtN(1 + q)})` }] })}
+          <p class="mute" style="text-align:center;margin:0">Asymptota: <b style="color:var(--red)">y = ${signed(q)}</b>. Zbiór wartości: (${signed(q)}, +∞). Punkt (0, 1) przeszedł do (${signed(p)}, ${signed(1 + q)}).</p>`;
+      }); } },
+    { html: `<h2>Równania wykładnicze</h2><p class="mute">Klucz: <b>wspólna podstawa</b>. Gdy podstawy są równe, porównujesz wykładniki.</p>
+        <div class="row" style="justify-content:center" id="eqs"><button class="btn alt" data-i="0">${fmt('2^(x+1) = 32')}</button><button class="btn alt" data-i="1">${fmt('3^x = 1/9')}</button><button class="btn alt" data-i="2">${fmt('4^x = 8')}</button></div>${stepBox('er')}`,
+      init(el) {
+        const EX = [
+          [bq('2^(x + 1) = 32'), '<b>1.</b> 32 jako potęga dwójki:' + bq('32 = 2^5'), '<b>2.</b> Te same podstawy, więc wykładniki są równe:' + bq('x + 1 = 5'), bq('x = 4') + 'Sprawdzenie: 2⁵ = 32 ✓'],
+          [bq('3^x = 1/9'), '<b>1.</b> 9 = 3², a odwrotność to wykładnik ujemny:' + bq('1/9 = 3^(−2)'), '<b>2.</b> Porównaj wykładniki:' + bq('x = −2')],
+          [bq('4^x = 8'), '<b>1.</b> 8 nie jest potęgą czwórki. Ale obie są potęgami dwójki:' + bq('4 = 2^2, 8 = 2^3'), '<b>2.</b> Zamień:' + bq('(2^2)^x = 2^3') + bq('2^(2x) = 2^3'), '<b>3.</b> Porównaj wykładniki:' + bq('2x = 3') + bq('x = 3/2') + 'Wynik nie musi być całkowity!'],
+        ];
+        $$('#eqs button', el).forEach(b => b.onclick = () => { sfx.tap(); steps(el, 'er', EX[+b.dataset.i]); });
+        steps(el, 'er', EX[0]);
+      } },
+    { html: `<h2>Nierówności: uwaga na podstawę</h2><div class="stack">
+        <div class="card">${bq('2^x > 8', 20)}${plot({ x: [-2, 6], y: [-1, 18], fns: [{ f: x => 2 ** x }], hlines: [{ y: 8, color: C.yint }], xbar: { from: 3, to: 10, openL: true } })}<p class="mute" style="margin:0;text-align:center">8 = 2³. Podstawa 2 > 1: funkcja rośnie, znak <b>zostaje</b>: x > 3.</p></div>
+        <div class="card">${bq('(1/2)^x > 4', 20)}${plot({ x: [-6, 2], y: [-1, 18], fns: [{ f: x => 0.5 ** x }], hlines: [{ y: 4, color: C.yint }], xbar: { from: -10, to: -2, openR: true } })}<p class="mute" style="margin:0;text-align:center">4 = (1/2)⁻². Podstawa 1/2 &lt; 1: funkcja maleje, znak się <b>odwraca</b>: x &lt; −2.</p></div></div>` },
+    { html: `<h2>Wzrost i zanik w życiu</h2><div class="stack">
+        ${rule('↗', '<b>Lokata 10%:</b> 1000 zł → 1100 → 1210 → 1331. Wzór: K · 1,1ⁿ. Co roku mnożysz przez 1,1, więc odsetki liczą się też od odsetek.')}
+        ${rule('↘', '<b>Lek:</b> 800 mg, co 3 h ubywa połowa: 800 → 400 → 200 → 100. Wzór: 800 · (1/2)^(t/3).')}
+        ${rule('×2', '<b>Bakterie:</b> 100 · 2ᵗ. Po 10 godzinach: 100 · 1024 = 102 400.')}</div>
+        ${bitSay('Wzrost o stały <b>procent</b> to zawsze funkcja wykładnicza. Wzrost o stałą <b>liczbę</b> to liniowa.')}` },
+    { html: `<h2>Ściąga</h2><div class="stack">
+        ${rule('(0, 1)', 'każde aˣ przechodzi przez (0, 1); f(1) = a')}${rule('a > 1', 'rośnie; 0 < a < 1: maleje')}${rule('y = 0', 'asymptota; zbiór wartości (0, +∞)')}${rule('=', 'wspólna podstawa → porównaj wykładniki')}${rule('< 1', 'w nierówności z podstawą &lt; 1 odwróć znak')}</div>` },
+  ],
+  logarytmiczna: [
+    { html: `${terms(['wykres', 'miejsce zerowe', 'asymptota', 'dziedzina'])}<h2>Logarytm to pytanie o wykładnik</h2>
+        ${bq('log₂ 8 = ?', 24)}<p class="mute" style="text-align:center">Pytanie brzmi: <b>do jakiej potęgi</b> podnieść 2, żeby dostać 8? Odpowiedź: 3, bo 2³ = 8.</p>
+        <div class="card"><table class="ttab"><tr><th>x</th>${['1/4', '1/2', '1', '2', '4', '8', '16'].map(v => `<td>${fmt(v)}</td>`).join('')}</tr><tr><th style="color:var(--pink)">log₂ x</th>${[-2, -1, 0, 1, 2, 3, 4].map(v => `<td>${String(v).replace('-', '−')}</td>`).join('')}</tr></table></div>
+        ${bitSay('Gdy x się podwaja, log₂ x rośnie tylko o 1. Dlatego logarytm rośnie bardzo powoli: log₂ 1024 = 10.')}` },
+    { html: `<h2>Lustro: 2ˣ i log₂ x</h2>${stepBox('lm')}`,
+      init(el) {
+        const base = { x: [-3, 7], y: [-3, 7] }, ex = { f: x => 2 ** x }, id = { f: x => x, color: '#ffffff44', dash: true };
+        const P1 = [[0, 1], [1, 2], [2, 4]], P2 = P1.map(([a, b]) => [b, a]);
+        steps(el, 'lm', [
+          'Wykres 2ˣ i jego punkty (0, 1), (1, 2), (2, 4):' + plot({ ...base, fns: [ex], pts: P1.map(([x, y]) => ({ x, y, color: C.yint })) }),
+          'Zamień x z y w każdym punkcie: (1, 0), (2, 1), (4, 2). To odbicie względem prostej y = x:' + plot({ ...base, fns: [ex, id], pts: [...P1.map(([x, y]) => ({ x, y, color: C.yint })), ...P2.map(([x, y]) => ({ x, y, color: C.zero }))] }),
+          'Połącz nowe punkty: to wykres <b style="color:var(--pink)">log₂ x</b>. Logarytm to funkcja odwrotna do potęgi.' + plot({ ...base, fns: [ex, id, { f: x => Math.log2(x), from: 0.03, color: C.graph2 }], pts: P2.map(([x, y]) => ({ x, y, color: C.zero })) }),
+        ]);
+      } },
+    { html: `<h2>Własności log₂ x</h2>${card(plot({ x: [-2, 9], y: [-4, 4], fns: [{ f: x => Math.log2(x), from: 0.02 }], vlines: [{ x: 0 }], xbar: { from: 0, to: 12, openL: true }, pts: [{ x: 1, y: 0, color: C.zero, label: '(1, 0)', dy: 18 }, { x: 2, y: 1, color: C.yint, label: '(2, 1)' }] }))}
+        <div class="stack">${rule('(1, 0)', 'miejsce zerowe x = 1, bo a⁰ = 1')}${rule('x > 0', 'dziedzina (0, +∞): logarytmujesz tylko liczby dodatnie')}${rule('x = 0', 'asymptota pionowa: przy x → 0 wykres spada w dół bez końca')}${rule('ℝ', 'zbiór wartości: wszystkie liczby (rośnie bez końca, choć powoli)')}</div>` },
+    { html: `<h2>Podstawa a</h2>${bitSay('a > 1: logarytm rośnie. 0 < a < 1: maleje. Punkt (a, 1) zawsze leży na wykresie, bo logₐ a = 1.')}
+        <div class="card">${slider('la', 'a', 0.25, 4, 0.25, 2)}<div id="lpl"></div></div>`,
+      init(el) { bindSliders(el, ['la'], v => {
+        const a = v.la;
+        $('#lpl', el).innerHTML = a === 1 ? '<p class="mute" style="text-align:center">a = 1 jest zakazane: 1 do każdej potęgi to 1, więc pytanie „do jakiej potęgi?” nie ma sensu.</p>'
+          : `${plot({ x: [-1, 7], y: [-4, 4], fns: [{ f: x => Math.log(x) / Math.log(a), from: 0.02 }], vlines: [{ x: 0 }], pts: [{ x: 1, y: 0, color: C.zero, label: '(1, 0)', dy: 18 }, { x: a, y: 1, color: C.vertex, label: `(${fmtN(a)}, 1)` }] })}
+          <p class="mute" style="text-align:center;margin:0">${a > 1 ? 'a > 1: <b>rośnie</b>' : '0 < a < 1: <b>maleje</b>'}</p>`;
+      }); } },
+    { html: `<h2>Przesunięcia i dziedzina</h2>${bitSay('f(x) = log₂(x − p) + q. Przesunięcie w bok przesuwa <b>asymptotę i dziedzinę</b>.')}
+        <div class="card">${slider('lp', 'p', -3, 3, 1, 0)}${slider('lq', 'q', -2, 2, 1, 0)}<div id="lpp"></div></div>`,
+      init(el) { bindSliders(el, ['lp', 'lq'], v => {
+        const { lp: p, lq: q } = v;
+        $('#lpp', el).innerHTML = `<div class="bigq" style="font-size:22px">f(x) = log₂(x ${p >= 0 ? '−' : '+'} ${Math.abs(p)}) ${q >= 0 ? '+' : '−'} ${Math.abs(q)}</div>
+          ${plot({ x: [-5, 7], y: [-4, 4], fns: [{ f: x => Math.log2(x - p) + q, from: p + 0.02 }], vlines: [{ x: p }], xbar: { from: p, to: 12, openL: true } })}
+          <p class="mute" style="text-align:center;margin:0">Asymptota <b style="color:var(--red)">x = ${signed(p)}</b>, dziedzina <b style="color:var(--lime)">(${signed(p)}, +∞)</b>.</p>`;
+      }); } },
+    { html: `<h2>Dziedzina: argument &gt; 0</h2><div class="stack">
+        <div class="card">${bq('f(x) = log(x + 3)', 20)}<p class="mute" style="margin:0;text-align:center">x + 3 > 0 → x > −3 → <b>D = (−3, +∞)</b></p></div>
+        <div class="card">${bq('f(x) = log₃(5 − x)', 20)}<p class="mute" style="margin:0;text-align:center">5 − x > 0 → −x > −5 → dzielisz przez −1 i <b>odwracasz znak</b> → x &lt; 5 → <b>D = (−∞, 5)</b></p></div></div>
+        ${bitSay('Samo „log” bez podstawy oznacza log₁₀.')}` },
+    { html: `<h2>Równania logarytmiczne</h2>
+        <div class="row" style="justify-content:center" id="les"><button class="btn alt" data-i="0">log₃(2x − 1) = 2</button><button class="btn alt" data-i="1">log₂x + log₂4 = 5</button></div>${stepBox('lr')}`,
+      init(el) {
+        const EX = [
+          [bq('log₃(2x − 1) = 2'), '<b>1.</b> Z definicji: log₃(…) = 2 znaczy (…) = 3²:' + bq('2x − 1 = 9'), '<b>2.</b> Zwykłe równanie liniowe:' + bq('2x = 10') + bq('x = 5'), '<b>3.</b> Sprawdź dziedzinę: 2 · 5 − 1 = 9 > 0 ✓. Odpowiedź: x = 5.'],
+          [bq('log₂x + log₂4 = 5'), '<b>1.</b> Suma logarytmów to logarytm iloczynu:' + bq('log₂(4x) = 5'), '<b>2.</b> Z definicji:' + bq('4x = 2^5 = 32'), '<b>3.</b>' + bq('x = 8') + 'Dziedzina: x > 0 ✓.'],
+        ];
+        $$('#les button', el).forEach(b => b.onclick = () => { sfx.tap(); steps(el, 'lr', EX[+b.dataset.i]); });
+        steps(el, 'lr', EX[0]);
+      } },
+    { html: `<h2>Nierówności: nie zgub dziedziny</h2><div class="stack">
+        <div class="card">${bq('log₂ x < 3', 20)}${plot({ x: [-1, 12], y: [-3, 4], fns: [{ f: x => Math.log2(x), from: 0.03 }], vlines: [{ x: 0 }], hlines: [{ y: 3, color: C.yint }], xbar: { from: 0, to: 8, openL: true, openR: true } })}<p class="mute" style="margin:0;text-align:center">3 = log₂ 8, funkcja rośnie: x &lt; 8. Ale x &gt; 0! Wynik: <b>0 &lt; x &lt; 8</b>.</p></div>
+        <div class="card">${bq('log<sub>½</sub> x > 2', 20)}<p class="mute" style="margin:0;text-align:center">2 = log<sub>1/2</sub>(1/4). Podstawa &lt; 1, funkcja maleje, znak się <b>odwraca</b>: x &lt; 1/4. Z dziedziną: <b>0 &lt; x &lt; 1/4</b>.</p></div></div>` },
+    { html: `<h2>Ściąga</h2><div class="stack">
+        ${rule('logₐ x', 'do jakiej potęgi podnieść a, żeby dostać x')}${rule('(1, 0)', 'każdy logₐ x przechodzi przez (1, 0) i (a, 1)')}${rule('x > 0', 'argument zawsze dodatni; asymptota x = 0')}${rule('=', 'logₐ(…) = k → (…) = aᵏ, potem sprawdź dziedzinę')}${rule('< 1', 'podstawa &lt; 1: w nierówności odwróć znak')}</div>` },
   ],
 };

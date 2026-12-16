@@ -102,6 +102,8 @@ export const MONSTERS = {
   hiperbolek: M('Hiperbolek', 'Hiperbolek Max', 'Funkcja wymierna', '#ff2e5b', '#7a1bff', 'diamond', '1/x', 3, 'Rozpada się na dwie gałęzie i nigdy nie dotyka swoich asymptot.'),
   asymptotus: M('Asymptotus', 'Asymptotus Rex', 'Asymptoty i dziedzina', '#33f0ff', '#ff3df2', 'blob', '⋮', 2, 'Zbliża się do celu w nieskończoność, ale nigdy nie dociera.'),
   wykladnik2: M('Wzrostomir', 'Wzrostomir Max', 'Funkcja wykładnicza', '#ffb02e', '#ff2e5b', 'orb', 'aˣ', 2, 'Rośnie jak bakterie: najpierw powoli, potem lawinowo.'),
+  potegun: M('Potęgun', 'Potęgun Max', 'Równania wykładnicze', '#ff9a3d', '#7a1bff', 'square', '2ˣ=8', 2, 'Ukrywa niewiadomą w wykładniku. Pokonasz go wspólną podstawą.'),
+  logozaur: M('Logozaur', 'Logozaur Rex', 'Równania logarytmiczne', '#c38bff', '#0f8a6b', 'blob', 'log=k', 3, 'Kusi rozwiązaniami spoza dziedziny. Zawsze sprawdzaj argument!'),
   logarytmir: M('Logarytmir', 'Logarytmir Pro', 'Funkcja logarytmiczna', '#2effc8', '#5b1bff', 'hex', 'logₐ', 2, 'Odwrotność Wzrostomira. Rośnie, ale coraz wolniej.'),
   funkcjonator: M('Funkcjonator', 'Funkcjonator Omega', 'STRAŻNIK KRAINY', '#ffb02e', '#33f0ff', 'boss', 'f(x)', 4, 'Strażnik Miasta Funkcji. Każdy jego atak to inny wykres.'),
   // Obserwatorium Kątów
@@ -131,7 +133,7 @@ export const DEX_ORDER = ['cyfrowiec', 'rozkladak', 'megabajt', 'podwajacz', 'dz
   'literak', 'redukcjon', 'kwadratnik', 'roznicak', 'wagus', 'niewiadomek', 'nierownik', 'przekornik', 'fizyk', 'podstawiak',
   'blizniak', 'wstawiak', 'procentak', 'proporcjon', 'labiryntor',
   'slownikus', 'definiak', 'odczytor', 'dziedzinak', 'prostak', 'nachylak', 'parabolek', 'wierzcholek', 'deltus', 'pierwiastnik',
-  'nadosiak', 'hiperbolek', 'asymptotus', 'wykladnik2', 'logarytmir', 'funkcjonator',
+  'nadosiak', 'hiperbolek', 'asymptotus', 'wykladnik2', 'potegun', 'logarytmir', 'logozaur', 'funkcjonator',
   'trojkacik', 'sinusek', 'tabelek', 'katownik', 'jedynek', 'kolowiec', 'cwiartek', 'radianek', 'falownik', 'tangensor', 'arkus', 'astronom'];
 
 const T = { id: 'trening', kind: 'train', name: 'Trening' };
@@ -312,12 +314,15 @@ export const REGIONS = [
         Q('m2', 'pierwiastnik', 'fun.delta2', 4, { tip: 'x₁ = (−b − √Δ) / 2a, x₂ = (−b + √Δ) / 2a. Najpierw licz √Δ.' })] },
       { id: 'nierkw', lvl: 'liceum kl. 1', life: 'Dla jakich cen firma ma zysk? Gdzie piłka leci powyżej 2 m? To nierówności kwadratowe.', name: 'Nierówności kwadratowe', stages: [T,
         Q('m1', 'nadosiak', 'fun.nier1', 6, { tip: 'Znajdź miejsca zerowe, naszkicuj parabolę (ramiona wg znaku a) i odczytaj, gdzie jest nad lub pod osią.' })] },
-      { id: 'wymierna', lvl: 'liceum kl. 2', life: 'Czas podróży = droga / prędkość: im szybciej, tym krócej, ale nigdy zero.', name: 'Funkcja wymierna i dziedzina', stages: [T,
-        Q('m1', 'hiperbolek', 'fun.wym1', 6, { tip: 'f(x) = a / (x − p) + q: pionowa asymptota x = p, pozioma y = q.' }),
-        Q('m2', 'asymptotus', 'fun.wym2', 6, { tip: 'Dziedzina: wyrzuć liczby, dla których mianownik = 0.' })] },
-      { id: 'wykladnicza', lvl: 'liceum kl. 2–3', life: 'Odsetki na lokacie, liczba wyświetleń filmu, rozpad promieniotwórczy.', name: 'Funkcja wykładnicza i logarytmiczna', stages: [T,
-        Q('m1', 'wykladnik2', 'fun.exp1', 6, { tip: 'a^x przechodzi przez (0, 1). Podstawa > 1: rośnie, między 0 a 1: maleje.' }),
-        Q('m2', 'logarytmir', 'fun.exp2', 6, { tip: 'Logarytm tylko z liczb dodatnich. log₂ x to odwrotność 2^x.' })] },
+      { id: 'wymierna', lvl: 'liceum kl. 2', life: 'Czas podróży = droga / prędkość: im szybciej, tym krócej, ale nigdy zero.', name: 'Funkcja wymierna', stages: [T,
+        Q('m1', 'hiperbolek', 'fun.wym1', 6, { tip: 'f(x) = a / (x − p) + q: asymptoty x = p i y = q. a > 0: gałęzie prawa-góra i lewa-dół.' }),
+        Q('m2', 'asymptotus', 'fun.wym2', 7, { tip: 'Równanie: przenieś q, policz mianownik, potem x. Monotoniczność: osobno w każdym przedziale.' })] },
+      { id: 'wykladnicza', lvl: 'liceum kl. 2–3', life: 'Odsetki na lokacie, liczba wyświetleń filmu, rozpad leku w organizmie.', name: 'Funkcja wykładnicza', stages: [T,
+        Q('m1', 'wykladnik2', 'fun.exp1', 6, { tip: 'aˣ przechodzi przez (0, 1). Podstawa > 1: rośnie, między 0 a 1: maleje. f(1) = a.' }),
+        Q('m2', 'potegun', 'fun.exp2', 7, { tip: 'Sprowadź do wspólnej podstawy i porównaj wykładniki. Podstawa < 1: w nierówności odwróć znak.' })] },
+      { id: 'logarytmiczna', lvl: 'liceum kl. 2–3', life: 'Decybele, skala trzęsień ziemi, pH: wszędzie, gdzie liczby rosną o rzędy wielkości.', name: 'Funkcja logarytmiczna', stages: [T,
+        Q('m1', 'logarytmir', 'fun.log1', 6, { tip: 'logₐ x pyta: do jakiej potęgi podnieść a, żeby dostać x? Wykres przechodzi przez (1, 0), dziedzina x > 0.' }),
+        Q('m2', 'logozaur', 'fun.log2', 7, { tip: 'log_b(…) = k znaczy (…) = b^k. Na końcu sprawdź, czy argument jest dodatni.' })] },
       { id: 'arena5', name: 'Arena Miasta Funkcji', lvl: 'powtórka', final: true, stages: [
         Q('boss', 'funkcjonator', 'fun.boss', 10, { boss: true, finale: true, badge: 'funkcje', tip: 'Powtórz lekcję, która sprawiła Ci kłopot, i wróć.' })] },
     ],

@@ -275,7 +275,7 @@ function rationalQ() {
 
 // =================== WYKŁADNICZA I LOGARYTMICZNA ===================
 function expLogQ() {
-  const t = rnd(0, 4);
+  const t = rnd(0, 2);
   if (t === 0) { const b = pick([2, 3]), x = rnd(0, b === 2 ? 5 : 3); return one(big(`f(x) = ${b}^x`) + plot({ x: [-3, 4], y: [-1, 9], fns: [{ f: z => b ** z }], pts: [{ x: 0, y: 1, color: C.yint }] }), keypad(`Oblicz f(${x}).`, b ** x, `${b}^${x} = <b>${b ** x}</b>.`)); }
   if (t === 1) { const b = pick([2, 3, 5, '1/2']); return one(big(`f(x) = ${b}^x`), keypad('W jakim punkcie wykres przecina oś y? (podaj y)', 1, `Każda funkcja a^x dla x = 0 daje a^0 = <b>1</b>. Dlatego wszystkie te wykresy przechodzą przez (0, 1).`)); }
   if (t === 2) { const up = Math.random() < 0.5; const b = up ? pick(['2', '3', '10']) : pick(['1/2', '1/3', '0,5']);
@@ -285,6 +285,214 @@ function expLogQ() {
     `Logarytmować można tylko liczby <b>dodatnie</b>: x ${p >= 0 ? '−' : '+'} ${Math.abs(p)} > 0, czyli <b>x > ${signed(p)}</b>.`)); }
   const e = rnd(0, 5);
   return one(big(`f(x) = log₂ x`) + plot({ x: [-1, 9], y: [-3, 4], fns: [{ f: z => Math.log2(z), from: 0.05 }], vlines: [{ x: 0 }] }), keypad(`Oblicz f(${2 ** e}).`, e, `log₂ ${2 ** e} = <b>${e}</b>, bo 2^${e} = ${2 ** e}.`));
+}
+
+
+// =================== WYMIERNA (rozbudowa) ===================
+const sgnTerm = (v, x = '') => v === 0 ? '' : ` ${v > 0 ? '+' : '−'} ${Math.abs(v)}${x}`;
+const xMinus = p => p === 0 ? 'x' : `(x ${p > 0 ? '−' : '+'} ${Math.abs(p)})`;
+const hypStr = (a, p, q) => `${a < 0 ? '−' : ''}${Math.abs(a)} / ${xMinus(p)}${sgnTerm(q)}`;
+const hypPlot = (a, p, q, extra = {}) => plot({ x: [-6, 6], y: [-6, 6], fns: [{ f: x => a / (x - p) + q }], vlines: [{ x: p }], hlines: [{ y: q }], ...extra });
+
+// Odczyt z wykresu: asymptoty, znak a, zbiór wartości
+function hypReadQ() {
+  const a = pick([1, 2, 3, -1, -2, -3]), p = rnd(-3, 3), q = rnd(-3, 3), t = rnd(0, 3);
+  const vis = hypPlot(a, p, q, { pts: [{ x: p + 1, y: q + a, color: C.yint, label: `(${signed(p + 1)}, ${signed(q + a)})` }] });
+  if (t === 0) return one(vis, keypad('Wykres to f(x) = a / (x − p) + q. Ile wynosi p?', signed(p), `Pionowa asymptota (czerwona kreska) to x = p, więc <b>p = ${signed(p)}</b>.`, true));
+  if (t === 1) return one(vis, keypad('Wykres to f(x) = a / (x − p) + q. Ile wynosi q?', signed(q), `Pozioma asymptota to y = q, więc <b>q = ${signed(q)}</b>.`, true));
+  if (t === 2) return one(vis, choice('Co wiesz o współczynniku a?', a > 0 ? 'a > 0' : 'a < 0', [a > 0 ? 'a < 0' : 'a > 0', 'a = 0', 'nie da się tego odczytać'],
+    `Gałęzie leżą ${a > 0 ? 'w prawej górnej i lewej dolnej' : 'w lewej górnej i prawej dolnej'} „ćwiartce” wyznaczonej przez asymptoty, więc <b>a ${a > 0 ? '>' : '<'} 0</b>.`));
+  return one(vis, choice('Jaki jest zbiór wartości funkcji?', `ℝ ∖ {${signed(q)}}`, [`ℝ ∖ {${signed(p)}}`, 'ℝ', `(${signed(q)}, +∞)`].filter(x => x !== `ℝ ∖ {${signed(q)}}`),
+    `Wykres zbliża się do poziomej asymptoty y = ${signed(q)}, ale jej nie dotyka. Przyjmuje wszystkie inne wartości: <b>ℝ ∖ {${signed(q)}}</b>.`));
+}
+
+// Wzór z wykresu
+function hypFormulaQ() {
+  const a = pick([1, 2, 3, -1, -2, -3]), p = rnd(-3, 3) || 2, q = rnd(-3, 3);
+  const vis = hypPlot(a, p, q, { pts: [{ x: p + 1, y: q + a, color: C.yint, label: `(${signed(p + 1)}, ${signed(q + a)})` }] });
+  const ok = `f(x) = ${hypStr(a, p, q)}`;
+  const wrong = [`f(x) = ${hypStr(a, -p, q)}`, `f(x) = ${hypStr(-a, p, q)}`, `f(x) = ${hypStr(a, q === p ? p + 1 : q, p)}`, `f(x) = ${hypStr(a, p, -q || q + 1)}`].filter(w => w !== ok);
+  return one(vis, choice('Który wzór pasuje do wykresu?', ok, wrong,
+    `Asymptoty: x = ${signed(p)} i y = ${signed(q)}, więc f(x) = a / ${xMinus(p)}${sgnTerm(q)}. Punkt (${signed(p + 1)}, ${signed(q + a)}): a / 1${sgnTerm(q)} = ${signed(q + a)}, więc <b>a = ${signed(a)}</b>.`));
+}
+
+// Równanie a/(x − p) + q = k krok po kroku
+function hypEqTask(scale = 1) {
+  const d = pick(scale > 1 ? [-3, -2, 2, 3, 4] : [1, 2, 3]), m = pick(scale > 1 ? [-3, -2, 2, 3] : [1, 2, 3, -1]);
+  const a = d * m, p = rnd(-4, 4), q = rnd(-3, 3), k = q + d, x = p + m;
+  const eq = `${a < 0 ? '−' : ''}${Math.abs(a)} / ${xMinus(p)}${sgnTerm(q)} = ${signed(k)}`;
+  return {
+    visual: s => big(eq) + (s >= 1 ? `<div class="dstat">${a < 0 ? '−' : ''}${Math.abs(a)} / ${xMinus(p)} = ${signed(d)}</div>` : '') + (s >= 2 ? `<div class="dstat">${p ? `x ${p > 0 ? '−' : '+'} ${Math.abs(p)}` : 'x'} = ${signed(m)}</div>` : '') + (s >= 3 ? `<div class="dstat" style="color:var(--lime)">x = ${signed(x)}</div>` : ''),
+    steps: [
+      keypad(q ? `Krok 1: przenieś ${signed(q)} na prawą stronę. Ile wynosi ułamek?` : 'Krok 1: ile wynosi sam ułamek?', signed(d), q ? `${signed(k)} ${q > 0 ? '−' : '+'} ${Math.abs(q)} = <b>${signed(d)}</b>.` : `Nie ma czego przenosić: ułamek = <b>${signed(d)}</b>.`, true),
+      keypad(`Krok 2: ${a} podzielone przez mianownik daje ${d}. Ile wynosi mianownik?`.replace(/-/g, '−'), signed(m), `Mianownik = ${signed(a)} : ${signed(d)} = <b>${signed(m)}</b>.`, true),
+      keypad('Krok 3: ile wynosi x?', signed(x), `x = ${signed(m)}${sgnTerm(p)} = <b>${signed(x)}</b>. Sprawdź dziedzinę: x ≠ ${signed(p)}, więc wynik jest dobry.`, true),
+    ],
+  };
+}
+
+// Monotoniczność hiperboli: pułapka „w całej dziedzinie”
+function hypMonoQ() {
+  const a = pick([1, 2, -1, -2, 3, -3]), p = rnd(-3, 3), q = rnd(-2, 2), dir = a > 0 ? 'malejąca' : 'rosnąca', inv = a > 0 ? 'rosnąca' : 'malejąca';
+  const I = `(−∞, ${signed(p)}) i osobno w (${signed(p)}, +∞)`;
+  return one(big(`f(x) = ${hypStr(a, p, q)}`) + hypPlot(a, p, q), choice('Jaka jest ta funkcja?', `${dir} w ${I}`, [`${dir} w całej dziedzinie ℝ ∖ {${signed(p)}}`, `${inv} w ${I}`, `${dir} w ℝ`],
+    `a ${a > 0 ? '> 0' : '< 0'}, więc każda gałąź jest <b>${dir}</b>. Ale tylko osobno! Na całej dziedzinie nie: ${a > 0 ? `lewa gałąź jest pod asymptotą, a prawa nad nią, więc przechodząc przez x = ${signed(p)} wartości skaczą w górę` : `lewa gałąź jest nad asymptotą, a prawa pod nią, więc wartości skaczą w dół`}.`));
+}
+
+// Postać (bx + c)/(x − p) → a/(x − p) + q (poziom trudny)
+function hypCanonTask() {
+  const b = pick([1, 2, 3, -2]), p = rnd(-4, 4) || 3, a = pick([1, 2, 3, 4, 5, -1, -2, -3]), c = a - b * p;
+  if (c === 0) return hypCanonTask();
+  const co = v => (v === 1 ? '' : v === -1 ? '−' : signed(v)), bx = `${co(b)}x`;
+  const num = `${bx}${sgnTerm(c)}`, bP = `${co(b)}${b === 1 || b === -1 ? '' : '·'}${xMinus(p)}`, bPexp = `${bx}${sgnTerm(-b * p)}`;
+  const f = `f(x) = (${num}) / ${xMinus(p)}`;
+  return {
+    visual: s => big(f) + (s >= 1 ? `<div class="dstat">${num} = ${bP}${sgnTerm(a)}</div>` : '') + (s >= 2 ? `<div class="dstat">f(x) = ${hypStr(a, p, b)}</div>` : '') + (s >= 3 ? hypPlot(a, p, b) : ''),
+    steps: [
+      keypad(`Krok 1: zapisz licznik jako ${bP} + r. Ile wynosi r?`, signed(a), `${bP} = ${bPexp}. Do licznika ${num} brakuje: ${signed(c)} − (${signed(-b * p)}) = <b>${signed(a)}</b>.`, true),
+      keypad('Krok 2: rozbij ułamek na dwa. Ile wynosi q w postaci a / (x − p) + q?', signed(b), `${bP} / ${xMinus(p)} = ${signed(b)}, więc <b>q = ${signed(b)}</b>, a zostaje ${hypStr(a, p, 0)}.`, true),
+      choice('Krok 3: jakie są asymptoty?', `x = ${signed(p)}, y = ${signed(b)}`, [`x = ${signed(-p)}, y = ${signed(b)}`, `x = ${signed(p)}, y = ${signed(a)}`, `x = ${signed(b)}, y = ${signed(p)}`], `Pionowa: mianownik = 0, czyli <b>x = ${signed(p)}</b>. Pozioma: <b>y = q = ${signed(b)}</b>.`),
+    ],
+  };
+}
+
+// =================== WYKŁADNICZA (rozbudowa) ===================
+const POW = { 2: [1, 2, 3, 4, 5, 6], 3: [1, 2, 3, 4], 5: [1, 2, 3], 10: [1, 2, 3] };
+// Równanie wykładnicze krok po kroku
+function expEqTask(scale = 1) {
+  const t = scale > 1 ? rnd(0, 2) : rnd(0, 1);
+  if (t === 0) { // b^(x+k) = N
+    const b = pick([2, 3, 5]), m = pick(POW[b]), k = rnd(-3, 3), N = b ** m, x = m - k;
+    const lhs = k ? `${b}^(x${sgnTerm(k)})` : `${b}^x`;
+    return { visual: s => big(`${lhs} = ${N}`) + (s >= 1 ? `<div class="dstat">${lhs} = ${b}^${m}</div>` : '') + (s >= 2 ? `<div class="dstat" style="color:var(--lime)">x = ${signed(x)}</div>` : ''),
+      steps: [keypad(`Krok 1: zapisz ${N} jako potęgę ${b}. ${N} = ${b}<sup>?</sup>`, m, `${b}^${m} = ${N}, więc wykładnik to <b>${m}</b>.`),
+        keypad('Krok 2: te same podstawy, więc porównaj wykładniki. x = ?', signed(x), `${k ? `x${sgnTerm(k)} = ${m}, więc ` : ''}<b>x = ${signed(x)}</b>.`, true)] };
+  }
+  if (t === 1) { // b^x = 1/b^m
+    const b = pick([2, 3, 5]), m = pick(POW[b].slice(0, 3)), N = b ** m;
+    return { visual: s => big(`${b}^x = 1/${N}`) + (s >= 1 ? `<div class="dstat">1/${N} = ${b}^(−${m})</div>` : ''),
+      steps: [keypad(`Krok 1: 1/${N} jako potęga ${b}. 1/${N} = ${b}<sup>?</sup>`, signed(-m), `${N} = ${b}^${m}, a odwrotność to wykładnik ujemny: 1/${N} = ${b}^(−${m}). Odpowiedź: <b>−${m}</b>.`, true),
+        keypad('Krok 2: x = ?', signed(-m), `Porównujesz wykładniki: <b>x = −${m}</b>.`, true)] };
+  }
+  // (c^2)^x = c^n, np. 4^x = 8
+  const c = pick([2, 3]), b = c * c, n = pick(c === 2 ? [1, 3, 5, 7] : [1, 3, 5]), N = c ** n;
+  return { visual: s => big(`${b}^x = ${N}`) + (s >= 1 ? `<div class="dstat">${c}^(2x) = ${c}^${n}</div>` : ''),
+    steps: [choice(`Krok 1: ${N} nie jest potęgą ${b}. Jaką wspólną podstawę wybrać?`, String(c), [String(b), String(N), '10'], `${b} = ${c}^2 i ${N} = ${c}^${n}. Wspólna podstawa: <b>${c}</b>.`),
+      keypad(`Krok 2: ${b}^x = ${c}^(2x), a ${N} = ${c}<sup>?</sup>`, n, `${c}^${n} = ${N}, więc <b>${n}</b>.`),
+      choice('Krok 3: 2x = ' + n + '. Ile wynosi x?', `${n}/2`, [`${n * 2}`, `${n - 2}`, `2/${n}`].filter(v => v !== `${n}/2`), `x = <b>${n}/2</b>. Wynik nie musi być całkowity!`)] };
+}
+
+// Nierówność wykładnicza: pułapka przy podstawie < 1
+function expIneqQ(scale = 1) {
+  const up = scale < 1 ? true : Math.random() < 0.5, m = rnd(2, 4), gt = Math.random() < 0.5;
+  if (up) { const N = 2 ** m, r = gt ? `x > ${m}` : `x < ${m}`;
+    return one(big(`2^x ${gt ? '>' : '<'} ${N}`) + plot({ x: [-2, 6], y: [-1, 20], fns: [{ f: x => 2 ** x }], hlines: [{ y: N, color: C.yint }] }),
+      choice('Rozwiąż nierówność.', r, [gt ? `x < ${m}` : `x > ${m}`, gt ? `x > ${N}` : `x < ${N}`, gt ? `x ≥ ${m}` : `x ≤ ${m}`],
+        `${N} = 2^${m}. Podstawa 2 > 1, funkcja rośnie, więc znak <b>zostaje</b>: <b>${r}</b>.`)); }
+  const N = 2 ** m, r = gt ? `x < −${m}` : `x > −${m}`;
+  return one(big(`(1/2)^x ${gt ? '>' : '<'} ${N}`) + plot({ x: [-6, 2], y: [-1, 20], fns: [{ f: x => 0.5 ** x }], hlines: [{ y: N, color: C.yint }] }),
+    choice('Rozwiąż nierówność.', r, [gt ? `x > −${m}` : `x < −${m}`, gt ? `x < ${m}` : `x > ${m}`, gt ? `x > ${m}` : `x < ${m}`],
+      `${N} = (1/2)^(−${m}). Podstawa 1/2 < 1, funkcja <b>maleje</b>, więc znak się <b>odwraca</b>: <b>${r}</b>.`));
+}
+
+// Porównywanie potęg
+function expCompareQ() {
+  const up = Math.random() < 0.5, b = up ? pick(['3', '1,5', '5/4']) : pick(['2/3', '0,7', '1/4']), e1 = rnd(-4, 6); let e2 = rnd(-4, 6); if (e2 === e1) e2 = e1 + 2;
+  const ans = (up ? e1 > e2 : e1 < e2) ? '>' : '<', B = /\/|,/.test(b) ? `(${b})` : b;
+  return one(big(`${B}^${e1 < 0 ? `(${e1})` : e1} ? ${B}^${e2 < 0 ? `(${e2})` : e2}`.replace(/-/g, '−')),
+    choice('Jaki znak wstawić?', ans, ['>', '<', '=', 'nie da się porównać'].filter(x => x !== ans),
+      `Podstawa ${b} jest ${up ? 'większa od 1: funkcja rośnie, większy wykładnik daje większą liczbę' : 'między 0 a 1: funkcja maleje, większy wykładnik daje mniejszą liczbę'}. Odpowiedź: <b>${ans}</b>.`));
+}
+
+// Podstawa z wykresu
+function expBaseQ() {
+  const a = pick([2, 3, 4, '1/2', '1/3']), v = typeof a === 'number' ? a : 1 / +a.slice(2);
+  const px = typeof a === 'number' ? 1 : -1, py = typeof a === 'number' ? a : +a.slice(2);
+  return one(plot({ x: [-4, 4], y: [-1, 7], fns: [{ f: x => v ** x }], hlines: [{ y: 0 }], pts: [{ x: 0, y: 1, color: C.yint, label: '(0, 1)' }, { x: px, y: py, color: C.vertex, label: `(${signed(px)}, ${py})` }] }),
+    choice('To wykres f(x) = aˣ. Ile wynosi a?', String(a), ['2', '3', '4', '1/2', '1/3'].filter(x => x !== String(a)),
+      px === 1 ? `f(1) = a^1 = a, a wykres przechodzi przez (1, ${py}), więc <b>a = ${a}</b>.` : `f(−1) = a^(−1) = 1/a = ${py}, więc <b>a = ${a}</b>.`));
+}
+
+// Przesunięcia wykresu
+function expShiftQ() {
+  const p = rnd(-3, 3), q = rnd(-3, 3), t = rnd(0, 2), f = `f(x) = 2^${p ? `(x${sgnTerm(-p)})` : 'x'}${sgnTerm(q)}`;
+  const vis = big(f) + plot({ x: [-5, 5], y: [-4, 8], fns: [{ f: x => 2 ** (x - p) + q }], hlines: [{ y: q }] });
+  if (t === 0) return one(vis, keypad('Asymptota pozioma ma równanie y = ?', signed(q), `Wykres 2^x zbliża się do y = 0. Dodanie ${signed(q)} przesuwa wszystko w pionie: <b>y = ${signed(q)}</b>.`, true));
+  if (t === 1) return one(vis, choice('Jaki jest zbiór wartości?', `(${signed(q)}, +∞)`, [`[${signed(q)}, +∞)`, 'ℝ', `(${signed(p)}, +∞)`], `2^(…) jest zawsze dodatnie, więc f(x) > ${signed(q)}: <b>(${signed(q)}, +∞)</b>. Nawias okrągły, bo asymptoty wykres nie dotyka.`));
+  return one(vis, keypad(`Oblicz f(${signed(p)}).`, signed(1 + q), `Wykładnik: ${signed(p)} − (${signed(p)}) = 0, a 2^0 = 1. Wynik: 1${sgnTerm(q)} = <b>${signed(1 + q)}</b>.`, true));
+}
+
+// Wzrost i zanik w życiu
+function growthTask(scale = 1) {
+  const t = rnd(0, 2);
+  if (t === 0) { const S = pick([100, 200, 500]), n = rnd(2, scale > 1 ? 6 : 4);
+    return one(big(`N(t) = ${S} · 2^t`), keypad(`W hodowli jest ${S} bakterii, a ich liczba podwaja się co godzinę. Ile będzie ich po ${n} h?`, S * 2 ** n, `${S} · 2^${n} = ${S} · ${2 ** n} = <b>${S * 2 ** n}</b>.`)); }
+  if (t === 1) { const D = pick([800, 1600, 640]), h = pick([2, 3, 4]), n = rnd(2, 4);
+    return one(big(`m(t) = ${D} · (1/2)^(t/${h})`), keypad(`Lek: ${D} mg w organizmie, co ${h} h ubywa połowa. Ile mg zostanie po ${n * h} h?`, D / 2 ** n, `${n * h} h to ${n} okresy po ${h} h: ${D} · (1/2)^${n} = ${D} : ${2 ** n} = <b>${D / 2 ** n}</b>.`)); }
+  const K = pick([1000, 2000, 5000]), n = 2;
+  return one(big(`K(n) = ${K} · 1,1^n`), keypad(`Lokata ${K} zł, 10% rocznie, odsetki doliczane co roku. Ile zł po ${n} latach?`, Math.round(K * 1.21), `${K} · 1,1 = ${K * 1.1}, potem ${K * 1.1} · 1,1 = <b>${Math.round(K * 1.21)}</b>. Odsetki rosną, bo liczą się też od odsetek.`));
+}
+
+// =================== LOGARYTMICZNA ===================
+function logValQ(scale = 1) {
+  const b = pick([2, 3, 5, 10]), k = rnd(scale < 1 ? 0 : -2, POW[b].at(-1) > 4 ? 4 : POW[b].at(-1));
+  if (scale > 1 && Math.random() < 0.3) { const c = pick([2, 3]), n = pick([1, 3, 5]);
+    return one(big(`log_${c * c}(${c ** n})`.replace(/_(\d+)/, (_, d) => `<sub>${d}</sub>`)), choice('Ile wynosi ten logarytm?', `${n}/2`, [`${n}`, `2/${n}`, `${n * 2}`].filter(v => v !== `${n}/2`),
+      `Pytasz: ${c * c} do jakiej potęgi daje ${c ** n}? ${c * c} = ${c}^2, ${c ** n} = ${c}^${n}, więc (${c}^2)^x = ${c}^${n}, 2x = ${n}, <b>x = ${n}/2</b>.`)); }
+  const N = k >= 0 ? String(b ** k) : `1/${b ** -k}`;
+  return one(big(`log<sub>${b}</sub> ${N}`), keypad('Ile wynosi ten logarytm?', signed(k), `Pytasz: ${b} do jakiej potęgi daje ${N}? ${b}^${k < 0 ? `(${signed(k)})` : k} = ${N}, więc <b>${signed(k)}</b>.`, true));
+}
+function logDomainQ(scale = 1) {
+  const p = rnd(-5, 5) || 2, t = scale > 1 ? rnd(0, 2) : rnd(0, 1);
+  if (t === 0) return one(big(`f(x) = log<sub>3</sub>(x${sgnTerm(-p)})`), choice('Jaka jest dziedzina?', `(${signed(p)}, +∞)`, [`[${signed(p)}, +∞)`, `(${signed(-p)}, +∞)`, `(−∞, ${signed(p)})`], `Argument logarytmu > 0: x${sgnTerm(-p)} > 0, czyli x > ${signed(p)}: <b>(${signed(p)}, +∞)</b>.`));
+  if (t === 1) return one(big(`f(x) = log<sub>2</sub>(${p} − x)`.replace(/-/g, '−')), choice('Jaka jest dziedzina?', `(−∞, ${signed(p)})`, [`(${signed(p)}, +∞)`, `(−∞, ${signed(p)}]`, `(${signed(-p)}, +∞)`], `${p} − x > 0, więc −x > ${signed(-p)}. Dzielisz przez −1 i <b>odwracasz znak</b>: x < ${signed(p)}, czyli <b>(−∞, ${signed(p)})</b>.`.replace(/-/g, '−')));
+  const c = pick([1, 2, 3]), c2 = c * c;
+  return one(big(`f(x) = log(x^2 − ${c2})`), choice('Jaka jest dziedzina?', `(−∞, −${c}) ∪ (${c}, +∞)`, [`(${c}, +∞)`, `(−${c}, ${c})`, `(${c2}, +∞)`], `x^2 − ${c2} > 0. Parabola z ramionami w górę i miejscami zerowymi ±${c} jest nad osią na zewnątrz: <b>(−∞, −${c}) ∪ (${c}, +∞)</b>.`));
+}
+function logBaseGraphQ() {
+  const a = pick([2, 3, 4, '1/2', '1/3']), v = typeof a === 'number' ? a : 1 / +a.slice(2);
+  const pt = typeof a === 'number' ? { x: a, y: 1 } : { x: +a.slice(2), y: -1 };
+  return one(plot({ x: [-1, 7], y: [-3, 3], fns: [{ f: x => Math.log(x) / Math.log(v), from: 0.03 }], vlines: [{ x: 0 }], pts: [{ x: 1, y: 0, color: C.zero, label: '(1, 0)', dy: 18 }, { x: pt.x, y: pt.y, color: C.vertex, label: `(${pt.x}, ${signed(pt.y)})` }] }),
+    choice('To wykres f(x) = log<sub>a</sub> x. Ile wynosi a?', String(a), ['2', '3', '4', '1/2', '1/3'].filter(x => x !== String(a)),
+      pt.y === 1 ? `log<sub>a</sub> a = 1, a wykres przechodzi przez (${pt.x}, 1), więc <b>a = ${a}</b>.` : `log<sub>a</sub> ${pt.x} = −1 znaczy a^(−1) = ${pt.x}, czyli 1/a = ${pt.x}, więc <b>a = ${a}</b>. Wykres maleje, bo a < 1.`));
+}
+function logPropsQ() {
+  const p = rnd(-3, 3), q = rnd(-2, 2), t = rnd(0, 2), f = `f(x) = log<sub>2</sub>${p ? `(x${sgnTerm(-p)})` : ' x'}${sgnTerm(q)}`;
+  const vis = big(f) + plot({ x: [-5, 7], y: [-4, 4], fns: [{ f: x => Math.log2(x - p) + q, from: p + 0.03 }], vlines: [{ x: p }] });
+  if (t === 0) return one(vis, keypad('Asymptota pionowa ma równanie x = ?', signed(p), `Argument x${sgnTerm(-p)} musi być > 0, a przy x → ${signed(p)} wykres spada w dół bez końca. Asymptota: <b>x = ${signed(p)}</b>.`, true));
+  if (t === 1) return one(vis, keypad(`Oblicz f(${signed(p + 4)}).`, signed(2 + q), `Argument: ${signed(p + 4)}${sgnTerm(-p)} = 4, a log<sub>2</sub> 4 = 2. Wynik: 2${sgnTerm(q)} = <b>${signed(2 + q)}</b>.`, true));
+  return one(vis, choice('Jaki jest zbiór wartości?', 'ℝ', [`(${signed(q)}, +∞)`, `(${signed(p)}, +∞)`, '(0, +∞)'].filter((x, i, A) => A.indexOf(x) === i).concat(['[0, +∞)']).slice(0, 3), 'Logarytm przyjmuje <b>wszystkie</b> wartości: rośnie bez końca (powoli) i spada bez końca przy asymptocie. Zbiór wartości: <b>ℝ</b>. Przesunięcia tego nie zmieniają.'));
+}
+// Równanie logarytmiczne krok po kroku
+function logEqTask(scale = 1) {
+  if (scale >= 1 && Math.random() < 0.4) { // log₂x + log₂c = n
+    const c = pick([2, 4, 8]), x = pick([2, 4, 8, 16].filter(v => v * c <= 128)), n = Math.log2(c * x);
+    return { visual: s => big(`log<sub>2</sub> x + log<sub>2</sub> ${c} = ${n}`) + (s >= 1 ? `<div class="dstat">log<sub>2</sub>(${c}x) = ${n}</div>` : '') + (s >= 2 ? `<div class="dstat">${c}x = ${c * x}</div>` : ''),
+      steps: [keypad(`Krok 1: suma logarytmów to logarytm iloczynu: log₂(?·x). Jaka liczba?`, c, `log<sub>a</sub> b + log<sub>a</sub> c = log<sub>a</sub>(b·c), więc log₂(<b>${c}</b>x) = ${n}.`),
+        keypad(`Krok 2: z definicji ${c}x = 2^${n}. Ile to jest?`, c * x, `2^${n} = <b>${c * x}</b>.`),
+        keypad('Krok 3: x = ?', x, `x = ${c * x} : ${c} = <b>${x}</b>. Dziedzina: x > 0, pasuje.`)] };
+  }
+  const b = pick([2, 3]), k = rnd(1, b === 2 ? 4 : 3), a = pick(scale < 1 ? [1] : [1, 2, 3]), x = rnd(1, 6), c = b ** k - a * x;
+  const arg = `${a === 1 ? '' : a}x${sgnTerm(c)}`;
+  return { visual: s => big(`log<sub>${b}</sub>(${arg}) = ${k}`) + (s >= 1 ? `<div class="dstat">${arg} = ${b}^${k} = ${b ** k}</div>` : '') + (s >= 2 ? `<div class="dstat" style="color:var(--lime)">x = ${x}</div>` : ''),
+    steps: [keypad(`Krok 1: z definicji ${arg} = ${b}^${k}. Ile to jest?`, b ** k, `log<sub>${b}</sub>(…) = ${k} znaczy: ${b}^${k} = (…). ${b}^${k} = <b>${b ** k}</b>.`),
+      keypad('Krok 2: rozwiąż równanie liniowe. x = ?', x, a === 1 ? `x = ${b ** k}${sgnTerm(-c)} = <b>${x}</b>.` : `${arg} = ${b ** k}, ${a}x = ${a * x}, więc <b>x = ${x}</b>.`),
+      choice('Krok 3: sprawdź dziedzinę. Czy wynik pasuje?', 'tak, argument jest dodatni', ['nie, argument jest ujemny', 'nie, argument jest zerem', 'dziedziny nie trzeba sprawdzać'], `Wstawiasz x = ${x}: ${a * x}${sgnTerm(c)} = ${b ** k} > 0. <b>Pasuje.</b> Zawsze sprawdzaj, czy argument logarytmu jest dodatni!`)] };
+}
+// Nierówność logarytmiczna: pułapka z dziedziną
+function logIneqQ(scale = 1) {
+  const m = rnd(1, 4), N = 2 ** m, t = scale < 1 ? rnd(0, 1) : rnd(0, 2);
+  if (t === 0) return one(big(`log<sub>2</sub> x > ${m}`) + plot({ x: [-1, 18], y: [-3, 5], fns: [{ f: x => Math.log2(x), from: 0.05 }], hlines: [{ y: m, color: C.yint }], vlines: [{ x: 0 }] }),
+    choice('Rozwiąż nierówność.', `x > ${N}`, [`x > ${m}`, `0 < x < ${N}`, `x < ${N}`], `${m} = log<sub>2</sub> ${N}. Funkcja rośnie (2 > 1), więc znak zostaje: <b>x > ${N}</b>. Te x są już dodatnie.`));
+  if (t === 1) return one(big(`log<sub>2</sub> x < ${m}`) + plot({ x: [-1, 18], y: [-3, 5], fns: [{ f: x => Math.log2(x), from: 0.05 }], hlines: [{ y: m, color: C.yint }], vlines: [{ x: 0 }], xbar: { from: 0, to: N, openL: true, openR: true } }),
+    choice('Rozwiąż nierówność.', `0 < x < ${N}`, [`x < ${N}`, `x > ${N}`, `x < ${m}`], `Z monotoniczności: x < ${N}. Ale dziedzina to x > 0! Razem: <b>0 < x < ${N}</b>. To najczęstsza pułapka.`));
+  const k = rnd(1, 3), V = 2 ** k;
+  return one(big(`log<sub>½</sub> x > ${k}`), choice('Rozwiąż nierówność.', `0 < x < 1/${V}`, [`x > 1/${V}`, `x < 1/${V}`, `x > ${V}`], `${k} = log<sub>½</sub>(1/${V}). Podstawa 1/2 < 1, funkcja maleje, więc znak się <b>odwraca</b>: x < 1/${V}. Z dziedziną: <b>0 < x < 1/${V}</b>.`));
+}
+// Szacowanie logarytmu
+function logCompareQ() {
+  const n = rnd(2, 6), lo = 2 ** n, x = rnd(lo + 1, 2 * lo - 1);
+  return one(big(`log<sub>2</sub> ${x}`), choice('Między jakimi liczbami całkowitymi leży ten logarytm?', `${n} i ${n + 1}`, [`${n - 1} i ${n}`, `${n + 1} i ${n + 2}`, `${x - 1} i ${x}`], `2^${n} = ${lo} < ${x} < ${2 * lo} = 2^${n + 1}, więc log<sub>2</sub> ${x} leży między <b>${n} i ${n + 1}</b>.`));
 }
 
 const mix = (...fs) => s => pick(fs)(s);
@@ -301,9 +509,11 @@ export const GEN4 = {
   'fun.delta2': mix(deltaTask, deltaTask, deltaSignQ),
   'fun.nier1': quadIneqQ,
   'fun.nier2': mix(quadIneqQ, deltaSignQ),
-  'fun.wym1': rationalQ,
-  'fun.wym2': mix(rationalQ, domainStepTask, domainGraphQ),
-  'fun.exp1': expLogQ,
-  'fun.exp2': expLogQ,
-  'fun.boss': mix(termPicQ, readValueQ, domainStepTask, domainGraphQ, linGraphQ, linZeroQ, vertexTask, deltaTask, quadIneqQ, rationalQ, expLogQ),
+  'fun.wym1': mix(rationalQ, hypReadQ, hypReadQ, hypFormulaQ),
+  'fun.wym2': s => (s > 1 ? mix(hypEqTask, hypCanonTask, hypMonoQ, hypFormulaQ, domainStepTask) : mix(hypEqTask, hypEqTask, hypMonoQ, hypFormulaQ, domainStepTask))(s),
+  'fun.exp1': mix(expLogQ, expBaseQ, expShiftQ, growthTask, expCompareQ),
+  'fun.exp2': mix(expEqTask, expEqTask, expIneqQ, expCompareQ, growthTask),
+  'fun.log1': mix(logValQ, logValQ, logBaseGraphQ, logPropsQ, logDomainQ),
+  'fun.log2': mix(logEqTask, logEqTask, logIneqQ, logCompareQ, logDomainQ),
+  'fun.boss': mix(termPicQ, readValueQ, domainStepTask, domainGraphQ, linGraphQ, linZeroQ, vertexTask, deltaTask, quadIneqQ, hypEqTask, hypReadQ, expEqTask, expIneqQ, logEqTask, logIneqQ),
 };

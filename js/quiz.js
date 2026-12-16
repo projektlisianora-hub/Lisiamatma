@@ -60,7 +60,8 @@ export function quiz(view, { lesson, stage, next, onDone }) {
     $('#ex').innerHTML = fmt(visual(st.k));
     talk(bitSay(fmt(s.q)));
     if (s.input === 'choice') {
-      $('#ch').innerHTML = `<div class="choices">${s.choices.map(c => `<button data-v="${c}">${fmt(c)}</button>`).join('')}</div>`;
+      const ml = Math.max(...s.choices.map(c => String(c).length));
+      $('#ch').innerHTML = `<div class="choices${ml > 22 ? ' xlong' : ml > 12 ? ' long' : ''}">${s.choices.map(c => `<button data-v="${c}">${fmt(c)}</button>`).join('')}</div>`;
       $$('#ch button').forEach(b => b.onclick = () => answer(b.dataset.v, b));
     } else {
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.neg ? '−' : '⌫', '0', 'OK'];
