@@ -438,3 +438,13 @@ sup{font-size:.6em;line-height:0}
 .nl.ok{background:#0f3a2a;color:var(--lime)}
 .nl.no{background:#3a0f1f;color:var(--red);text-decoration:line-through}
 .nl.cur{outline:2px solid var(--ink)}
+/* zgłoś problem */
+.fbbtn{color:var(--mute)}
+.hud .snd.fbbtn{margin-right:-8px}
+.fbbtn:hover{color:var(--amber);border-color:var(--amber);opacity:1}
+.fbwrap{position:fixed;inset:0;z-index:30;background:#05020dcc;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.fbsheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--amber);border-radius:20px;padding:16px;display:grid;gap:10px;animation:pop .25s;max-height:90vh;overflow:auto}
+.fbsheet h2{font-size:24px}
+.fbck{display:flex;gap:8px;align-items:center;font-size:14px}
+.fbck input{width:20px;height:20px;accent-color:var(--amber)}
+.fbctx{font-size:12px;background:var(--panel2);border-radius:10px;padding:6px 10px;max-height:60px;overflow:auto}

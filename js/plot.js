@@ -38,12 +38,16 @@ export function plot(o) {
   // przedziały na osiach (dziedzina, zbiór wartości)
   const bar = (b, vert) => {
     const c = b.color || C.zero;
+    const lim = vert ? [y0, y1] : [x0, x1];
+    const inf = { L: b.from <= lim[0], R: b.to >= lim[1] };
+    b = { ...b, from: Math.max(b.from, lim[0]), to: Math.min(b.to, lim[1]) };
     if (!vert) return `<line x1="${X(b.from)}" x2="${X(b.to)}" y1="${ax}" y2="${ax}" stroke="${c}" stroke-width="6" opacity=".8"/>
-      <circle cx="${X(b.from)}" cy="${ax}" r="5" fill="${b.openL ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/><circle cx="${X(b.to)}" cy="${ax}" r="5" fill="${b.openR ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/>`;
+      ${inf.L ? '' : `<circle cx="${X(b.from)}" cy="${ax}" r="5" fill="${b.openL ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/>`}${inf.R ? '' : `<circle cx="${X(b.to)}" cy="${ax}" r="5" fill="${b.openR ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/>`}`;
     return `<line x1="${ay}" x2="${ay}" y1="${Y(b.from)}" y2="${Y(b.to)}" stroke="${c}" stroke-width="6" opacity=".8"/>
       <circle cx="${ay}" cy="${Y(b.from)}" r="5" fill="${b.openL ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/><circle cx="${ay}" cy="${Y(b.to)}" r="5" fill="${b.openR ? 'var(--bg)' : c}" stroke="${c}" stroke-width="2"/>`;
   };
   if (o.xbar) g += bar(o.xbar, false);
+  for (const xb of o.xbars || []) g += bar(xb, false);
   if (o.ybar) g += bar(o.ybar, true);
   // asymptoty
   for (const v of o.vlines || []) g += `<line x1="${X(v.x)}" x2="${X(v.x)}" y1="4" y2="${H - 4}" stroke="${v.color || C.asym}" stroke-width="2" stroke-dasharray="6 5"/>`;

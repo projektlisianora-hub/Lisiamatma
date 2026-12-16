@@ -234,7 +234,7 @@ function quadIneqQ() {
   const f = x => a * (x - x1) * (x - x2);
   return one(`<div class="bigq">${sq(a, b, c)} ${op} 0</div>` + plot({ x: [Math.min(-6, x1 - 1), Math.max(6, x2 + 1)], y: [-6, 6], fns: [{ f }], pts: [{ x: x1, y: 0, label: signed(x1), dy: 18 }, { x: x2, y: 0, label: signed(x2), dy: 18 }] }),
     choice('Odczytaj rozwiązanie z wykresu.', ans, alt.filter(x => x !== ans),
-      `Miejsca zerowe: ${signed(x1)} i ${signed(x2)}. Szukamy, gdzie parabola jest ${below ? '<b>pod</b>' : '<b>nad</b>'} osią x${closed ? ' (razem z miejscami zerowymi)' : ''}: <b>${ans}</b>.`));
+      `„${op} 0” znaczy: szukamy x, dla których parabola jest ${below ? '<b>pod</b> osią (y < 0)' : '<b>nad</b> osią (y > 0)'}${closed ? ' albo na niej (miejsca zerowe też się liczą)' : ''}. Ramiona ${a > 0 ? 'w górę' : 'w dół'}, więc ${between ? 'to fragment <b>między</b>' : 'to dwa kawałki <b>na zewnątrz</b>'} miejscami zerowymi ${signed(x1)} i ${signed(x2)}. Cień na osi x: <b>${ans}</b>.`));
 }
 
 // =================== FUNKCJA WYMIERNA ===================

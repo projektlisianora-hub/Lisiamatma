@@ -39,6 +39,10 @@
 - Poprawka 11: dziedzina (maszyna z błędem dla zakazanych x, trzy zakazy krok po kroku, dziedzina z wykresu jako cień na osi x, zadania z wykresu).
 - Poprawka 12: wierzchołek paraboli (symetria i środek między miejscami zerowymi, wzór p = −b/2a, q na dwa sposoby z wyborem przykładów, suwaki a/b/c, walka krok po kroku a → b → p → q).
 
+## Aktualizacja 16.12.2026
+- Nierówności kwadratowe: co znaczy „nad osią” (suwak z punktem na paraboli, kolory nad/pod/na osi), „odpowiedzią są iksy” (cień zielonych kawałków na oś x), lepsze podpowiedzi w walce.
+- Przycisk „Zgłoś problem” w nagłówku każdego ekranu (`js/feedback.js`): krótki opis + kontekst ekranu i zadania, wysyłka przez FormSubmit na projektlisianora+zgloszenia@gmail.com; w Gmailu etykieta „Lisia Matma – zgłoszenia” (filtr do ustawienia ręcznie). Pierwsze zgłoszenie ze strony gry wymaga aktywacji linkiem z maila FormSubmit.
+
 ## Do sprawdzenia
 - Właściciel przechodzi krainę 1 i zgłasza uwagi (trudność, teksty, wygląd).
 - Włączyć GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

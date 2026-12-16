@@ -216,7 +216,30 @@ export const TRAININGS4 = {
         '<b>5.</b> Sprawdzenie na wykresie:' + plot({ x: [-4, 6], y: [-10, 6], step: 1, fns: [{ f: x => x * x - 2 * x - 8 }], pts: [{ x: -2, y: 0, color: C.zero, label: 'x₁', dy: 18 }, { x: 4, y: 0, color: C.zero, label: 'x₂', dy: 18 }] })]); } },
   ],
   nierkw: [
-    { html: `${terms(['miejsce zerowe', 'wykres'])}${bitSay('Nierówność kwadratową rozwiązujesz <b>rysunkiem</b>: znajdź miejsca zerowe, naszkicuj parabolę i patrz, gdzie jest nad osią, a gdzie pod.')}${stepBox('nq')}`,
+    { html: `${terms(['miejsce zerowe', 'wykres'])}
+        ${bitSay('Najpierw sedno: co znaczy „parabola jest <b>nad osią</b>”? To znaczy, że jej <b>wartości są dodatnie</b>: y > 0. Przesuwaj x i obserwuj kolor punktu.')}
+        <div class="card">${slider('nx', 'x', -3, 5, 0.5, 4)}<div id="nv"></div></div>`,
+      init(el) { bindSliders(el, ['nx'], v => {
+        const f = z => z * z - 2 * z - 3, x = v.nx, y = f(x);
+        const where = y > 0 ? ['nad osią', 'var(--lime)', 'f(x) > 0'] : y < 0 ? ['pod osią', 'var(--red)', 'f(x) < 0'] : ['na osi', 'var(--amber)', 'f(x) = 0'];
+        $('#nv', el).innerHTML = `${plot({ x: [-3, 5], y: [-5, 6], fns: [{ f }], vlines: [{ x, color: '#ffffff55' }], pts: [{ x, y, color: y > 0 ? C.zero : y < 0 ? C.asym : C.yint, r: 8, glow: true, label: `y = ${fmtN(y)}` }] })}
+          <p style="text-align:center;margin:0;font-size:18px">Dla x = ${fmtN(x)}: <b style="color:${where[1]}">${where[2]}</b>, punkt jest <b style="color:${where[1]}">${where[0]}</b>.</p>`;
+      }); } },
+    { html: `<h2>Odpowiedzią są iksy, nie igreki!</h2><p class="mute">Nierówność x² − 2x − 3 > 0 pyta: <b>dla jakich x</b> parabola jest nad osią? Zaznacz zielone kawałki paraboli i rzuć ich <b>cień na oś x</b>.</p>
+        <div class="card"><div id="na"></div><div class="row" style="justify-content:center"><button class="btn cyan" id="nab">Pokaż cień</button></div></div>`,
+      init(el) {
+        const f = z => z * z - 2 * z - 3; let on = false;
+        const draw = () => {
+          $('#na', el).innerHTML = plot({ x: [-4, 6], y: [-5, 6], fns: [{ f, to: -1 }, { f, from: -1, to: 3, color: '#ffffff44' }, { f, from: 3 }].map((o, i) => ({ ...o, color: i === 1 ? '#ffffff44' : C.zero })),
+            pts: [{ x: -1, y: 0, color: C.yint, label: '−1', dy: 18 }, { x: 3, y: 0, color: C.yint, label: '3', dy: 18 }],
+            ...(on ? { xbars: [{ from: -10, to: -1, openR: true }, { from: 3, to: 10, openL: true }] } : {}) })
+            + (on ? `<div class="bigq" style="font-size:22px">x ∈ (−∞, −1) ∪ (3, +∞)</div><p class="mute" style="text-align:center;margin:0">Dwa kawałki osi x, bo parabola jest nad osią po lewej i po prawej stronie.</p>` : '<p class="mute" style="text-align:center;margin:0">Zielone: części paraboli nad osią (y > 0).</p>');
+          $('#nab', el).textContent = on ? 'Ukryj cień' : 'Pokaż cień';
+        };
+        $('#nab', el).onclick = () => { sfx.tap(); on = !on; draw(); };
+        draw();
+      } },
+    { html: `<h2>Cała metoda krok po kroku</h2>${bitSay('Nierówność kwadratową rozwiązujesz <b>rysunkiem</b>: znajdź miejsca zerowe, naszkicuj parabolę i patrz, gdzie jest nad osią, a gdzie pod.')}${stepBox('nq')}`,
       init(el) { const f = x => x * x - 2 * x - 3; steps(el, 'nq', [bq('x^2 − 2x − 3 < 0'),
         '<b>1.</b> Miejsca zerowe (delta): x₁ = −1, x₂ = 3' + plot({ x: [-4, 6], y: [-5, 6], fns: [], pts: [{ x: -1, y: 0, color: C.zero, label: '−1', dy: 18 }, { x: 3, y: 0, color: C.zero, label: '3', dy: 18 }] }),
         '<b>2.</b> a = 1 > 0, więc ramiona w górę:' + plot({ x: [-4, 6], y: [-5, 6], fns: [{ f }], pts: [{ x: -1, y: 0, color: C.zero }, { x: 3, y: 0, color: C.zero }] }),

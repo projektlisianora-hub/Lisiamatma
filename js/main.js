@@ -11,6 +11,7 @@ import { reportHTML } from './report.js';
 import { sceneSVG } from './scenes.js';
 import { PROLOG_1, PROLOG_2, PROLOG_3, PROLOG_SHORT, ENDING } from './content/story.js';
 import { fmt } from './visuals.js';
+import { mountFeedback } from './feedback.js';
 import { $, $$, esc, bitSay, starsHTML, toast } from './ui.js';
 
 const view = $('#view');
@@ -449,4 +450,5 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+mountFeedback();
 route();
